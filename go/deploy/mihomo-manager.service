@@ -1,0 +1,14 @@
+# Go 版面板的 systemd 单元示例。和 remote-root/etc/systemd/system/mihomo-manager.service
+# 同名、同端口、同 .env，只把 ExecStart 换成 Go 二进制；回退时把原单元装回去即可。
+[Unit]
+Description=Mihomo Web Manager (Go)
+After=network.target
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/mihomo-manager serve
+# 和 Python 版一样由 systemd 发 SIGTERM；Go 版收到后关闭 HTTP 服务并把设备/流量统计落盘
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2985 @@
+[
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=value"
+  ],
+  "out": [
+   "KEY",
+   "value"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "export KEY=value"
+  ],
+  "out": [
+   "KEY",
+   "value"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "  KEY = spaced"
+  ],
+  "out": [
+   "KEY",
+   "spaced"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY='single quoted'"
+  ],
+  "out": [
+   "KEY",
+   "single quoted"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=\"double quoted\""
+  ],
+  "out": [
+   "KEY",
+   "double quoted"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=$'a\\nb\\tc\\\\d\\'e'"
+  ],
+  "out": [
+   "KEY",
+   "a\nb\tc\\d'e"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY='unterminated"
+  ],
+  "out": [
+   "KEY",
+   "'unterminated"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=a\\ b"
+  ],
+  "out": [
+   "KEY",
+   "a b"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=  "
+  ],
+  "out": [
+   "KEY",
+   ""
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "# comment"
+  ],
+  "out": null
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   ""
+  ],
+  "out": null
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "NOEQUALS"
+  ],
+  "out": null
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=a#b"
+  ],
+  "out": [
+   "KEY",
+   "a#b"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY='it'\"'\"'s'"
+  ],
+  "out": [
+   "KEY",
+   "it's"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=\"x\\\"y\""
+  ],
+  "out": [
+   "KEY",
+   "x\"y"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "1BAD=x"
+  ],
+  "out": null
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=$'\\x41\\101'"
+  ],
+  "out": [
+   "KEY",
+   "AA"
+  ]
+ },
+ {
+  "fn": "parse_env_line",
+  "args": [
+   "KEY=one two"
+  ],
+  "out": [
+   "KEY",
+   "one"
+  ]
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   ""
+  ],
+  "out": "K=''\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "plain"
+  ],
+  "out": "K=plain\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "has space"
+  ],
+  "out": "K='has space'\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "it's"
+  ],
+  "out": "K='it'\"'\"'s'\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "a\nb"
+  ],
+  "out": "K='a\\nb'\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "$HOME"
+  ],
+  "out": "K='$HOME'\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "中文"
+  ],
+  "out": "K='中文'\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "a'b\"c"
+  ],
+  "out": "K='a'\"'\"'b\"c'\n"
+ },
+ {
+  "fn": "env_line",
+  "args": [
+   "K",
+   "tab\there"
+  ],
+  "out": "K='tab\there'\n"
+ },
+ {
+  "fn": "nf.build_title",
+  "args": [
+   "ok",
+   "内核已更新",
+   "上海"
+  ],
+  "out": "✅ 上海 · 内核已更新"
+ },
+ {
+  "fn": "nf.build_title",
+  "args": [
+   "bogus",
+   "x",
+   ""
+  ],
+  "out": "🔔 mihomo 网关 · x"
+ },
+ {
+  "fn": "nf.build_title",
+  "args": [
+   "fail",
+   "  a   b  ",
+   null
+  ],
+  "out": "❌ mihomo 网关 · a b"
+ },
+ {
+  "fn": "nf.build_title",
+  "args": [
+   "warn",
+   "s",
+   "  "
+  ],
+  "out": "⚠️ mihomo 网关 · s"
+ },
+ {
+  "fn": "nf.build_body",
+  "args": [
+   [
+    "a",
+    " ",
+    "b  c",
+    "d",
+    "e",
+    "f",
+    "g"
+   ]
+  ],
+  "out": "a\nb c\nd\ne\nf"
+ },
+ {
+  "fn": "nf.build_body",
+  "args": [
+   []
+  ],
+  "out": ""
+ },
+ {
+  "fn": "nf.validate_site_name",
+  "args": [
+   ""
+  ],
+  "out": [
+   true,
+   "",
+   ""
+  ]
+ },
+ {
+  "fn": "nf.validate_site_name",
+  "args": [
+   "  站点 "
+  ],
+  "out": [
+   true,
+   "站点",
+   ""
+  ]
+ },
+ {
+  "fn": "nf.validate_site_name",
+  "args": [
+   "a\"b"
+  ],
+  "out": [
+   false,
+   "a\"b",
+   "站点名称不能包含换行、引号、反斜杠或 $ 符号"
+  ]
+ },
+ {
+  "fn": "nf.validate_site_name",
+  "args": [
+   "xxxxxxxxxxxxxxxxxxxxx"
+  ],
+  "out": [
+   false,
+   "xxxxxxxxxxxxxxxxxxxxx",
+   "站点名称最多 20 个字符"
+  ]
+ },
+ {
+  "fn": "nf.validate_site_name",
+  "args": [
+   "上海家里"
+  ],
+  "out": [
+   true,
+   "上海家里",
+   ""
+  ]
+ },
+ {
+  "fn": "nf.prepare_sequence",
+  "args": [],
+  "out": [
+   [
+    "❌ 站 · 订阅更新失败",
+    "line1\nline2\nline3\nline4\nline5"
+   ],
+   null,
+   [
+    "❌ 站 · 订阅更新失败",
+    "line1\nline2\nline3\nline4\n持续失败第 4 天"
+   ],
+   null,
+   [
+    "✅ 站 · 订阅更新失败",
+    "line1\nline2\nline3\nline4\nline5"
+   ],
+   null,
+   [
+    "⚠️ 站 · 订阅更新失败",
+    "line1\nline2\nline3\nline4\nline5"
+   ]
+  ]
+ },
+ {
+  "fn": "parse_daily_time",
+  "args": [
+   "05:30",
+   4,
+   0
+  ],
+  "out": [
+   5,
+   30
+  ]
+ },
+ {
+  "fn": "parse_daily_time",
+  "args": [
+   "5:3",
+   4,
+   0
+  ],
+  "out": [
+   4,
+   0
+  ]
+ },
+ {
+  "fn": "parse_daily_time",
+  "args": [
+   "25:00",
+   4,
+   0
+  ],
+  "out": [
+   4,
+   0
+  ]
+ },
+ {
+  "fn": "parse_daily_time",
+  "args": [
+   "",
+   4,
+   0
+  ],
+  "out": [
+   4,
+   0
+  ]
+ },
+ {
+  "fn": "parse_daily_time",
+  "args": [
+   "ab:cd",
+   4,
+   0
+  ],
+  "out": [
+   4,
+   0
+  ]
+ },
+ {
+  "fn": "parse_daily_time",
+  "args": [
+   "23:59",
+   4,
+   0
+  ],
+  "out": [
+   23,
+   59
+  ]
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "0 5 * * *"
+  ],
+  "out": true
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "0 5 * * *",
+   "05:00"
+  ],
+  "out": {
+   "mode": "daily",
+   "time": "05:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "*/5 * * * *"
+  ],
+  "out": true
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "*/5 * * * *",
+   "05:00"
+  ],
+  "out": {
+   "mode": "advanced",
+   "time": "05:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "0 */6 * * *"
+  ],
+  "out": true
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "0 */6 * * *",
+   "05:00"
+  ],
+  "out": {
+   "mode": "every6h",
+   "time": "00:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "7 */6 * * *"
+  ],
+  "out": true
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "7 */6 * * *",
+   "05:00"
+  ],
+  "out": {
+   "mode": "every6h",
+   "time": "00:07"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "0 5 * * 1"
+  ],
+  "out": true
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "0 5 * * 1",
+   "05:00"
+  ],
+  "out": {
+   "mode": "advanced",
+   "time": "05:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "rm -rf /"
+  ],
+  "out": false
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "rm -rf /",
+   "05:00"
+  ],
+  "out": {
+   "mode": "advanced",
+   "time": "05:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "0 5 * * * ; x"
+  ],
+  "out": false
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "0 5 * * * ; x",
+   "05:00"
+  ],
+  "out": {
+   "mode": "advanced",
+   "time": "05:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   ""
+  ],
+  "out": false
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "",
+   "05:00"
+  ],
+  "out": {
+   "mode": "advanced",
+   "time": "05:00"
+  }
+ },
+ {
+  "fn": "is_safe_cron",
+  "args": [
+   "15 3 * * *"
+  ],
+  "out": true
+ },
+ {
+  "fn": "cron_to_mode",
+  "args": [
+   "15 3 * * *",
+   "05:00"
+  ],
+  "out": {
+   "mode": "daily",
+   "time": "03:15"
+  }
+ },
+ {
+  "fn": "build_schedule",
+  "args": [
+   "daily",
+   "06:15",
+   "",
+   "0 5 * * *"
+  ],
+  "out": "15 6 * * *"
+ },
+ {
+  "fn": "build_schedule",
+  "args": [
+   "every6h",
+   "00:20",
+   "",
+   "0 5 * * *"
+  ],
+  "out": "20 */6 * * *"
+ },
+ {
+  "fn": "build_schedule",
+  "args": [
+   "advanced",
+   "",
+   "*/10 * * * *",
+   "0 5 * * *"
+  ],
+  "out": "*/10 * * * *"
+ },
+ {
+  "fn": "build_schedule",
+  "args": [
+   "advanced",
+   "",
+   "bad",
+   "0 5 * * *"
+  ],
+  "out": "0 5 * * *"
+ },
+ {
+  "fn": "build_schedule",
+  "args": [
+   "other",
+   "1:2",
+   "",
+   "0 5 * * *"
+  ],
+  "out": "0 5 * * *"
+ },
+ {
+  "fn": "is_valid_web_username",
+  "args": [
+   "admin"
+  ],
+  "out": true
+ },
+ {
+  "fn": "is_valid_web_username",
+  "args": [
+   "ab"
+  ],
+  "out": false
+ },
+ {
+  "fn": "is_valid_web_username",
+  "args": [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "out": false
+ },
+ {
+  "fn": "is_valid_web_username",
+  "args": [
+   "user.name-1_x"
+  ],
+  "out": true
+ },
+ {
+  "fn": "is_valid_web_username",
+  "args": [
+   "中文"
+  ],
+  "out": false
+ },
+ {
+  "fn": "is_valid_web_username",
+  "args": [
+   "bad space"
+  ],
+  "out": false
+ },
+ {
+  "fn": "password_is_strong",
+  "args": [
+   "123456789012"
+  ],
+  "out": false
+ },
+ {
+  "fn": "password_is_strong",
+  "args": [
+   "short"
+  ],
+  "out": false
+ },
+ {
+  "fn": "password_is_strong",
+  "args": [
+   "abcdefghij"
+  ],
+  "out": true
+ },
+ {
+  "fn": "password_is_strong",
+  "args": [
+   "pässwörd123"
+  ],
+  "out": true
+ },
+ {
+  "fn": "parse_peers",
+  "args": [
+   ""
+  ],
+  "out": []
+ },
+ {
+  "fn": "parse_peers",
+  "args": [
+   "a,b"
+  ],
+  "out": [
+   "http://a",
+   "http://b"
+  ]
+ },
+ {
+  "fn": "parse_peers",
+  "args": [
+   [
+    "http://x:1",
+    "  ",
+    "http://y"
+   ]
+  ],
+  "out": [
+   "http://x:1",
+   "http://y"
+  ]
+ },
+ {
+  "fn": "parse_peers",
+  "args": [
+   "http://a\nhttp://b，http://c"
+  ],
+  "out": [
+   "http://a",
+   "http://b，http://c"
+  ]
+ },
+ {
+  "fn": "parse_peers",
+  "args": [
+   null
+  ],
+  "out": []
+ },
+ {
+  "fn": "parse_peers",
+  "args": [
+   5
+  ],
+  "out": [
+   "http://5"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   ""
+  ],
+  "out": [
+   false,
+   "请填写爱快地址"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   "http://192.168.1.1"
+  ],
+  "out": [
+   true,
+   "http://192.168.1.1"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   "https://10.0.0.1:8443/"
+  ],
+  "out": [
+   true,
+   "https://10.0.0.1:8443"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   "ftp://x"
+  ],
+  "out": [
+   false,
+   "爱快地址必须以 http:// 或 https:// 开头"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   "http://a b"
+  ],
+  "out": [
+   false,
+   "爱快地址不能包含空格"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   "192.168.1.1"
+  ],
+  "out": [
+   false,
+   "爱快地址必须以 http:// 或 https:// 开头"
+  ]
+ },
+ {
+  "fn": "validate_ikuai_url",
+  "args": [
+   "http://user@host"
+  ],
+  "out": [
+   false,
+   "爱快地址只填协议、主机和端口，例如 https://10.10.10.253"
+  ]
+ },
+ {
+  "fn": "traffic_day",
+  "args": [
+   0
+  ],
+  "out": "1970-01-01"
+ },
+ {
+  "fn": "traffic_day",
+  "args": [
+   1700000000
+  ],
+  "out": "2023-11-15"
+ },
+ {
+  "fn": "traffic_day",
+  "args": [
+   1700057600
+  ],
+  "out": "2023-11-15"
+ },
+ {
+  "fn": "traffic_day",
+  "args": [
+   1699977599
+  ],
+  "out": "2023-11-14"
+ },
+ {
+  "fn": "panel_version_tuple",
+  "args": [
+   "v1.2.3"
+  ],
+  "out": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "fn": "panel_version_tuple",
+  "args": [
+   "PANEL 0.1.64"
+  ],
+  "out": [
+   0,
+   1,
+   64
+  ]
+ },
+ {
+  "fn": "panel_version_tuple",
+  "args": [
+   "x"
+  ],
+  "out": null
+ },
+ {
+  "fn": "panel_version_tuple",
+  "args": [
+   "1.2"
+  ],
+  "out": null
+ },
+ {
+  "fn": "parse_panel_version",
+  "args": [
+   "x\nPANEL_VERSION = \"0.1.64\"\n"
+  ],
+  "out": "0.1.64"
+ },
+ {
+  "fn": "parse_panel_version",
+  "args": [
+   "PANEL_VERSION='1.0.0'  \r\nrest"
+  ],
+  "out": "1.0.0"
+ },
+ {
+  "fn": "parse_panel_version",
+  "args": [
+   "no version"
+  ],
+  "out": ""
+ },
+ {
+  "fn": "github_archive_url",
+  "args": [
+   "https://github.com/a/b",
+   "main"
+  ],
+  "out": "https://github.com/a/b/archive/refs/heads/main.zip"
+ },
+ {
+  "fn": "github_archive_url",
+  "args": [
+   "https://github.com/a/b.git",
+   "feat/x y"
+  ],
+  "out": "https://github.com/a/b/archive/refs/heads/feat/x%20y.zip"
+ },
+ {
+  "fn": "github_archive_url",
+  "args": [
+   "https://gitlab.com/a/b",
+   "main"
+  ],
+  "out": ""
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "a.cn\nb.cn\n"
+  ],
+  "out": [
+   "a.cn",
+   "b.cn"
+  ]
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "a.cn\nb.cn\n"
+  ],
+  "out": [
+   "",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "  Example.COM  \n# comment\n\nexample.com\n"
+  ],
+  "out": [
+   "example.com"
+  ]
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "  Example.COM  \n# comment\n\nexample.com\n"
+  ],
+  "out": [
+   "",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "domain:foo.com\nfull:bar.com\nkeyword:x\n"
+  ],
+  "out": [
+   "foo.com",
+   "bar.com"
+  ]
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "domain:foo.com\nfull:bar.com\nkeyword:x\n"
+  ],
+  "out": [
+   "",
+   "第 3 行是 keyword:/regexp: 规则，mihomo 不支持，只在 mosdns 生效"
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "bad domain\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "bad domain\n"
+  ],
+  "out": [
+   "第 1 行只能写一个域名，不能有空格（注释请用 # 开头）",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "*.wild.com\n"
+  ],
+  "out": [
+   "*.wild.com"
+  ]
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "*.wild.com\n"
+  ],
+  "out": [
+   "",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "regexp:.*\\.cn$\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "regexp:.*\\.cn$\n"
+  ],
+  "out": [
+   "",
+   "第 1 行是 keyword:/regexp: 规则，mihomo 不支持，只在 mosdns 生效"
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "http://x.com/path\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "http://x.com/path\n"
+  ],
+  "out": [
+   "第 1 行是网址，请只写域名，例如 x.com：http://x.com/path",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "a.cn b.cn\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "a.cn b.cn\n"
+  ],
+  "out": [
+   "第 1 行只能写一个域名，不能有空格（注释请用 # 开头）",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   "中文.com\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   "中文.com\n"
+  ],
+  "out": [
+   "第 1 行不是合法域名：中文.com",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_rule_domains",
+  "args": [
+   ""
+  ],
+  "out": []
+ },
+ {
+  "fn": "rule_content_problem",
+  "args": [
+   ""
+  ],
+  "out": [
+   "",
+   ""
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   ""
+  ],
+  "out": [
+   [],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "192.168.1.0/24"
+  ],
+  "out": [
+   [
+    "192.168.1.0/24"
+   ],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "10.10.20.5"
+  ],
+  "out": [
+   [
+    "10.10.20.0/24"
+   ],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "10.10.20"
+  ],
+  "out": [
+   [
+    "10.10.20.0/24"
+   ],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "192.168.1.7/16,  10.0.0.1；172.16.1.1"
+  ],
+  "out": [
+   [
+    "192.168.0.0/16",
+    "10.0.0.0/24",
+    "172.16.1.0/24"
+   ],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "bad"
+  ],
+  "out": [
+   [],
+   "无法识别「bad」，请填写形如 10.10.20.0 或 10.10.20.0/24 的网段"
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "1.2.3.4/33"
+  ],
+  "out": [
+   [],
+   "无法识别「1.2.3.4/33」，请填写形如 10.10.20.0 或 10.10.20.0/24 的网段"
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "fd00::1/64"
+  ],
+  "out": [
+   [
+    "fd00::/64"
+   ],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "192.168.1.0/24\n192.168.1.0/24"
+  ],
+  "out": [
+   [
+    "192.168.1.0/24"
+   ],
+   null
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "0.0.0.0/0"
+  ],
+  "out": [
+   [],
+   "「0.0.0.0/0」范围太大，IPv4 网段至少要 /8"
+  ]
+ },
+ {
+  "fn": "normalize_local_networks",
+  "args": [
+   "8.8.8.8"
+  ],
+  "out": [
+   [],
+   "「8.8.8.0/24」不是局域网地址，只能填写局域网网段（10.x、172.16-31.x、192.168.x、100.64-127.x 或 IPv6 fd00::/8）"
+  ]
+ },
+ {
+  "fn": "render_sync_blocks",
+  "args": [
+   "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n"
+  ],
+  "out": "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,♻️ 自动选择\n  # MOSCTL_MIHOMO_RULE_SYNC_END\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n",
+  "name": "template"
+ },
+ {
+  "fn": "render_sync_blocks_twice",
+  "args": [
+   "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n"
+  ],
+  "out": "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,♻️ 自动选择\n  # MOSCTL_MIHOMO_RULE_SYNC_END\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n",
+  "name": "template"
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,♻️ 自动选择\n  # MOSCTL_MIHOMO_RULE_SYNC_END\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n"
+  ],
+  "out": "provider"
+ },
+ {
+  "fn": "proxy_policy_name",
+  "args": [
+   "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n"
+  ],
+  "out": "♻️ 自动选择"
+ },
+ {
+  "fn": "home_policy_name",
+  "args": [
+   "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n"
+  ],
+  "out": ""
+ },
+ {
+  "fn": "proxy_group_names",
+  "args": [
+   "# 机场订阅      感谢七尺宇大佬的配置文件！\nproxy-providers:\n  Airport1:\n    url: \"TEMPLATE_AIRPORT_URL\"  # <--- 脚本会自动替换这个字符串\n    type: http\n    interval: 86400\n    health-check:\n      enable: true\n      url: https://www.gstatic.com/generate_204\n      interval: 300\n    path: ./providers/airport.yaml\n\n# 节点信息\nproxies:\n  - {name: 直连, type: direct}\n\n# 全局配置 \nmixed-port: 7890\nallow-lan: true\nbind-address: \"*\"\nipv6: false\nunified-delay: true\ntcp-concurrent: true\nlog-level: warning\nglobal-client-fingerprint: chrome\nkeep-alive-idle: 600\nkeep-alive-interval: 15\nprofile:\n  store-selected: true\n  store-fake-ip: true\n\n# 控制器对局域网开放，供 Zashboard 等外部 Dashboard 直连；secret 留空只是占位：\n# install.sh 会生成随机密钥写入 config.yaml 和 .env (MIHOMO_API_SECRET)，\n# update_subscription.sh 重新生成配置时会把这个密钥回填进来。\nexternal-controller: 0.0.0.0:9090\nsecret: \"\"\nexternal-ui: ui\nexternal-ui-url: \"https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip\"\n# 嗅探\nsniffer:\n  enable: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n      override-destination: true\n    TLS:\n      ports: [443, 8443]\n    QUIC:\n      ports: [443, 8443]\n  skip-domain:\n    - \"Mijia Cloud\"\n    - \"+.push.apple.com\"\n\n# 入站\ntun:\n  enable: true\n  stack: mixed\n  dns-hijack: [\"any:53\", \"tcp://any:53\"]\n  auto-route: true\n  auto-redirect: true\n  auto-detect-interface: true\n\n# DNS模块\ndns:\n  enable: true\n  cache-algorithm: arc\n  listen: 0.0.0.0:53\n  ipv6: false\n  respect-rules: true\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.0.0.1/8\n  fake-ip-filter-mode: blacklist\n  default-nameserver:\n    - https://223.5.5.5/dns-query\n  proxy-server-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  direct-nameserver:\n    - https://dns.alidns.com/dns-query\n    - https://doh.pub/dns-query\n  nameserver:\n    - https://8.8.8.8/dns-query#RULES&ecs=223.5.5.0/24\n  fake-ip-filter:\n    - \"rule-set:fakeipfilter_domain\"\n \n# 出站策略\nproxy-groups:\n  - {name: 🚀 默认代理, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📹 YouTube, type: select, include-all: true, proxies: [🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🍀 Google, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🤖 ChatGPT, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 👨🏿‍💻 GitHub, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐬 OneDrive, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🪟 Microsoft, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎵 TikTok, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 📲 Telegram, type: select, include-all: true, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🎥 NETFLIX, type: select, include-all: true, proxies: [🔯 狮城故转, 🔯 香港故转, 🔯 日本故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 💶 PayPal, type: select, include-all: true, proxies: [🔯 日本故转, 🔯 香港故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🐟 漏网之鱼, type: select, include-all: true, proxies: [🚀 默认代理, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}\n  - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🇸🇬 狮城节点, type: select, include-all: true, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: 🔯 香港故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: 🔯 日本故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: 🔯 狮城故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(台|日|韩|深|美)).)*$\"}\n  - {name: 🔯 美国故转, type: fallback, include-all: true, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$\"}\n  - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$\"}\n  - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$\"}\n  - {name: ♻️ 狮城自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|韩|日|美)).)*$\"}\n  - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$\"}\n  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: \"^((?!(直连)).)*$\"}\n  - {name: 🌐 全部节点, type: select, include-all: true}\n\n# 规则匹配\nrules:\n  - RULE-SET,private_ip,直连,no-resolve\n  - RULE-SET,private_domain,直连\n  - DOMAIN-SUFFIX,qichiyu.com,🚀 默认代理\n  - RULE-SET,proxylite,🚀 默认代理\n  - RULE-SET,ai,🤖 ChatGPT\n  - RULE-SET,github_domain,👨🏿‍💻 GitHub\n  - RULE-SET,youtube_domain,📹 YouTube\n  - RULE-SET,google_domain,🍀 Google\n  - RULE-SET,onedrive_domain,🐬 OneDrive\n  - RULE-SET,microsoft_domain,🪟 Microsoft\n  - RULE-SET,apple_domain,直连\n  - RULE-SET,tiktok_domain,🎵 TikTok\n  - RULE-SET,telegram_domain,📲 Telegram\n  - RULE-SET,netflix_domain,🎥 NETFLIX\n  - RULE-SET,paypal_domain,💶 PayPal\n  - RULE-SET,apple_ip,直连\n  - RULE-SET,google_ip,🍀 Google\n  - RULE-SET,netflix_ip,🎥 NETFLIX\n  - RULE-SET,telegram_ip,📲 Telegram\n  - RULE-SET,geolocation-!cn,🚀 默认代理\n  - RULE-SET,cn_domain,直连\n  - RULE-SET,cn_ip,直连\n  - MATCH,🐟 漏网之鱼\n\n# 规则集\nrule-anchor:\n  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}\n  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}\n  class: &class {type: http, interval: 86400, behavior: classical, format: text}\nrule-providers: \n  fakeipfilter_domain: {<<: *domain, url: \"https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs\"}\n  private_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs\"}\n  proxylite: { <<: *class, url: \"https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/proxy.list\"}\n  ai: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs\" }\n  youtube_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs\"}\n  google_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs\"}\n  github_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs\"}\n  telegram_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs\"}\n  netflix_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs\"}\n  paypal_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs\"}\n  onedrive_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs\"}\n  microsoft_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs\"}\n  apple_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs\"}\n  speedtest_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs\"}\n  tiktok_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs\"}\n  geolocation-!cn: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs\"}\n  cn_domain: { <<: *domain, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs\"}\n  \n  private_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs\"}\n  cn_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs\"}\n  google_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs\"}\n  telegram_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs\"}\n  netflix_ip: { <<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs\"}\n  apple_ip: {<<: *ip, url: \"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs\"}\n"
+  ],
+  "out": [
+   "🚀 默认代理",
+   "📹 YouTube",
+   "🍀 Google",
+   "🤖 ChatGPT",
+   "👨🏿‍💻 GitHub",
+   "🐬 OneDrive",
+   "🪟 Microsoft",
+   "🎵 TikTok",
+   "📲 Telegram",
+   "🎥 NETFLIX",
+   "💶 PayPal",
+   "🐟 漏网之鱼",
+   "🇭🇰 香港节点",
+   "🇯🇵 日本节点",
+   "🇸🇬 狮城节点",
+   "🇺🇲 美国节点",
+   "🔯 香港故转",
+   "🔯 日本故转",
+   "🔯 狮城故转",
+   "🔯 美国故转",
+   "♻️ 香港自动",
+   "♻️ 日本自动",
+   "♻️ 狮城自动",
+   "♻️ 美国自动",
+   "♻️ 自动选择",
+   "🌐 全部节点"
+  ]
+ },
+ {
+  "fn": "render_sync_blocks",
+  "args": [
+   "mixed-port: 7890\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": "mixed-port: 7890\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\n  - MATCH,DIRECT\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "minimal"
+ },
+ {
+  "fn": "render_sync_blocks_twice",
+  "args": [
+   "mixed-port: 7890\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": "mixed-port: 7890\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\n  - MATCH,DIRECT\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "minimal"
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "mixed-port: 7890\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\n  - MATCH,DIRECT\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n"
+  ],
+  "out": "provider"
+ },
+ {
+  "fn": "proxy_policy_name",
+  "args": [
+   "mixed-port: 7890\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": "PROXY"
+ },
+ {
+  "fn": "home_policy_name",
+  "args": [
+   "mixed-port: 7890\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": ""
+ },
+ {
+  "fn": "proxy_group_names",
+  "args": [
+   "mixed-port: 7890\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "render_sync_blocks",
+  "args": [
+   ""
+  ],
+  "out": "rules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "empty"
+ },
+ {
+  "fn": "render_sync_blocks_twice",
+  "args": [
+   ""
+  ],
+  "out": "rules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "empty"
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "rules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n"
+  ],
+  "out": "provider"
+ },
+ {
+  "fn": "proxy_policy_name",
+  "args": [
+   ""
+  ],
+  "out": "PROXY"
+ },
+ {
+  "fn": "home_policy_name",
+  "args": [
+   ""
+  ],
+  "out": ""
+ },
+ {
+  "fn": "proxy_group_names",
+  "args": [
+   ""
+  ],
+  "out": []
+ },
+ {
+  "fn": "render_sync_blocks",
+  "args": [
+   "mixed-port: 7890\ndns:\n  enable: true\n"
+  ],
+  "out": "mixed-port: 7890\ndns:\n  enable: true\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "no-rules"
+ },
+ {
+  "fn": "render_sync_blocks_twice",
+  "args": [
+   "mixed-port: 7890\ndns:\n  enable: true\n"
+  ],
+  "out": "mixed-port: 7890\ndns:\n  enable: true\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "no-rules"
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "mixed-port: 7890\ndns:\n  enable: true\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrules:\n  # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n  - RULE-SET,mosctl_force_cn,DIRECT\n  - RULE-SET,mosctl_force_nocn,PROXY\n  # MOSCTL_MIHOMO_RULE_SYNC_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n"
+  ],
+  "out": "provider"
+ },
+ {
+  "fn": "proxy_policy_name",
+  "args": [
+   "mixed-port: 7890\ndns:\n  enable: true\n"
+  ],
+  "out": "PROXY"
+ },
+ {
+  "fn": "home_policy_name",
+  "args": [
+   "mixed-port: 7890\ndns:\n  enable: true\n"
+  ],
+  "out": ""
+ },
+ {
+  "fn": "proxy_group_names",
+  "args": [
+   "mixed-port: 7890\ndns:\n  enable: true\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "render_sync_blocks",
+  "args": [
+   "rule-providers: {}\nrules:\n- MATCH,DIRECT\n"
+  ],
+  "out": "rule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\nrules:\n# MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n- RULE-SET,mosctl_force_cn,DIRECT\n- RULE-SET,mosctl_force_nocn,PROXY\n# MOSCTL_MIHOMO_RULE_SYNC_END\n- MATCH,DIRECT\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\n",
+  "name": "providers-empty"
+ },
+ {
+  "fn": "render_sync_blocks_twice",
+  "args": [
+   "rule-providers: {}\nrules:\n- MATCH,DIRECT\n"
+  ],
+  "out": "rule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\nrules:\n# MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n- RULE-SET,mosctl_force_cn,DIRECT\n- RULE-SET,mosctl_force_nocn,PROXY\n# MOSCTL_MIHOMO_RULE_SYNC_END\n- MATCH,DIRECT\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\n",
+  "name": "providers-empty"
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "rule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\nrules:\n# MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n- RULE-SET,mosctl_force_cn,DIRECT\n- RULE-SET,mosctl_force_nocn,PROXY\n# MOSCTL_MIHOMO_RULE_SYNC_END\n- MATCH,DIRECT\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\n"
+  ],
+  "out": "provider"
+ },
+ {
+  "fn": "proxy_policy_name",
+  "args": [
+   "rule-providers: {}\nrules:\n- MATCH,DIRECT\n"
+  ],
+  "out": "PROXY"
+ },
+ {
+  "fn": "home_policy_name",
+  "args": [
+   "rule-providers: {}\nrules:\n- MATCH,DIRECT\n"
+  ],
+  "out": ""
+ },
+ {
+  "fn": "proxy_group_names",
+  "args": [
+   "rule-providers: {}\nrules:\n- MATCH,DIRECT\n"
+  ],
+  "out": []
+ },
+ {
+  "fn": "render_sync_blocks",
+  "args": [
+   "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    - MATCH,🚀 节点选择\n"
+  ],
+  "out": "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n    - RULE-SET,mosctl_force_cn,DIRECT\n    - RULE-SET,mosctl_force_home,🏠 家宽\n    - RULE-SET,mosctl_force_nocn,🚀 节点选择\n    # MOSCTL_MIHOMO_RULE_SYNC_END\n    - MATCH,🚀 节点选择\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "groups"
+ },
+ {
+  "fn": "render_sync_blocks_twice",
+  "args": [
+   "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    - MATCH,🚀 节点选择\n"
+  ],
+  "out": "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n    - RULE-SET,mosctl_force_cn,DIRECT\n    - RULE-SET,mosctl_force_home,🏠 家宽\n    - RULE-SET,mosctl_force_nocn,🚀 节点选择\n    # MOSCTL_MIHOMO_RULE_SYNC_END\n    - MATCH,🚀 节点选择\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n",
+  "name": "groups"
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    # MOSCTL_MIHOMO_RULE_SYNC_BEGIN\n    - RULE-SET,mosctl_force_cn,DIRECT\n    - RULE-SET,mosctl_force_home,🏠 家宽\n    - RULE-SET,mosctl_force_nocn,🚀 节点选择\n    # MOSCTL_MIHOMO_RULE_SYNC_END\n    - MATCH,🚀 节点选择\ndns:\n  fake-ip-filter:\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_BEGIN\n    - rule-set:mosctl_force_cn\n    # MOSCTL_MIHOMO_FAKE_IP_FILTER_END\nrule-providers:\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_BEGIN\n  mosctl_force_cn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-cn.yaml}\n  mosctl_force_home: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-home.yaml}\n  mosctl_force_nocn: {type: file, behavior: domain, format: yaml, path: ./rules/mosctl-force-nocn.yaml}\n  # MOSCTL_MIHOMO_RULE_PROVIDERS_END\n"
+  ],
+  "out": "provider"
+ },
+ {
+  "fn": "proxy_policy_name",
+  "args": [
+   "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    - MATCH,🚀 节点选择\n"
+  ],
+  "out": "🚀 节点选择"
+ },
+ {
+  "fn": "home_policy_name",
+  "args": [
+   "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    - MATCH,🚀 节点选择\n"
+  ],
+  "out": "🏠 家宽"
+ },
+ {
+  "fn": "proxy_group_names",
+  "args": [
+   "proxy-groups:\n  - name: 🚀 节点选择\n    type: select\n  - name: 🏠 家宽\n    type: select\nrules:\n    - MATCH,🚀 节点选择\n"
+  ],
+  "out": [
+   "🚀 节点选择",
+   "🏠 家宽"
+  ]
+ },
+ {
+  "fn": "sync_blocks_mode",
+  "args": [
+   "rules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": "none"
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,PROXY\n"
+  ],
+  "out": [
+   false,
+   []
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7891\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": [
+   true,
+   [
+    "修改了 mixed-port"
+   ]
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:5353\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": [
+   true,
+   [
+    "修改了 dns.listen"
+   ]
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7890\nmode: global\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": [
+   false,
+   []
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "not: [valid"
+  ],
+  "out": [
+   true,
+   [
+    "无法比较配置，保守起见重启"
+   ]
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "- list\n"
+  ],
+  "out": [
+   true,
+   [
+    "无法比较配置，保守起见重启"
+   ]
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\ntun:\n  enable: true\n"
+  ],
+  "out": [
+   true,
+   [
+    "修改了 tun"
+   ]
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7890\nmode: rule\ndns:\n  ipv6: false\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": [
+   false,
+   []
+  ]
+ },
+ {
+  "fn": "config_needs_restart",
+  "args": [
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n",
+   "mixed-port: 7890\nmode: rule\ndns:\n  enable: true\n  listen: 0.0.0.0:53\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": [
+   false,
+   []
+  ]
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "scrypt:32768:8:1$SjbTmkx63sgkoh9S$69d5e846011fdbddd745c412a49cd7cceb9c8cdbd350eeb3ede9e93ce0226b0ce3d95d8b071d3d26a57c73124b6380dd968a99af59005471f1740fa2fbbc4751",
+   "correct horse"
+  ],
+  "out": true,
+  "name": "scrypt"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "scrypt:32768:8:1$SjbTmkx63sgkoh9S$69d5e846011fdbddd745c412a49cd7cceb9c8cdbd350eeb3ede9e93ce0226b0ce3d95d8b071d3d26a57c73124b6380dd968a99af59005471f1740fa2fbbc4751",
+   "wrong"
+  ],
+  "out": false,
+  "name": "scrypt"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "scrypt:32768:8:1$SjbTmkx63sgkoh9S$69d5e846011fdbddd745c412a49cd7cceb9c8cdbd350eeb3ede9e93ce0226b0ce3d95d8b071d3d26a57c73124b6380dd968a99af59005471f1740fa2fbbc4751",
+   ""
+  ],
+  "out": false,
+  "name": "scrypt"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "pbkdf2:sha256:1000000$XehtNdX19b0ddr6N$45879b3f945b73a099a87d1d33ba71ddbf02b4f271ca0961b3ff775b09b81bd7",
+   "correct horse"
+  ],
+  "out": true,
+  "name": "pbkdf2"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "pbkdf2:sha256:1000000$XehtNdX19b0ddr6N$45879b3f945b73a099a87d1d33ba71ddbf02b4f271ca0961b3ff775b09b81bd7",
+   "wrong"
+  ],
+  "out": false,
+  "name": "pbkdf2"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "pbkdf2:sha256:1000000$XehtNdX19b0ddr6N$45879b3f945b73a099a87d1d33ba71ddbf02b4f271ca0961b3ff775b09b81bd7",
+   ""
+  ],
+  "out": false,
+  "name": "pbkdf2"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "scrypt:32768:8:1$XejoOd_ekD5pP4qH$41b910092c353365ade6e3a41d7c7f84fe345bfb9746671e11163c5ceb810c9aa145ed639f8bdc2bcf657dfe2eef6dc8fde8c90acc47d7f9538ae6a1e2ae9790",
+   "correct horse"
+  ],
+  "out": true,
+  "name": "stdlib"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "scrypt:32768:8:1$XejoOd_ekD5pP4qH$41b910092c353365ade6e3a41d7c7f84fe345bfb9746671e11163c5ceb810c9aa145ed639f8bdc2bcf657dfe2eef6dc8fde8c90acc47d7f9538ae6a1e2ae9790",
+   "wrong"
+  ],
+  "out": false,
+  "name": "stdlib"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "scrypt:32768:8:1$XejoOd_ekD5pP4qH$41b910092c353365ade6e3a41d7c7f84fe345bfb9746671e11163c5ceb810c9aa145ed639f8bdc2bcf657dfe2eef6dc8fde8c90acc47d7f9538ae6a1e2ae9790",
+   ""
+  ],
+  "out": false,
+  "name": "stdlib"
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "plain-secret",
+   "plain-secret"
+  ],
+  "out": true
+ },
+ {
+  "fn": "check_password_value",
+  "args": [
+   "plain-secret",
+   "plain"
+  ],
+  "out": false
+ },
+ {
+  "fn": "password_is_hashed",
+  "args": [
+   "scrypt:32768:8:1$SjbTmkx63sgkoh9S$69d5e846011fdbddd745c412a49cd7cceb9c8cdbd350eeb3ede9e93ce0226b0ce3d95d8b071d3d26a57c73124b6380dd968a99af59005471f1740fa2fbbc4751"
+  ],
+  "out": true
+ },
+ {
+  "fn": "password_is_hashed",
+  "args": [
+   "plain"
+  ],
+  "out": false
+ },
+ {
+  "fn": "flask_session",
+  "args": [
+   "golden-secret-key",
+   "eyJsb2dnZWRfaW4iOnRydWUsIl9wZXJtYW5lbnQiOnRydWV9.aww_JA.iHcZWewgfgryNkgsKJG7sgcDtBo"
+  ],
+  "out": {
+   "logged_in": true,
+   "_permanent": true
+  }
+ },
+ {
+  "fn": "flask_session",
+  "args": [
+   "golden-secret-key",
+   ".eJyrVsrJT09PTYnPzFOyKikqTdVRii9ILcpNzEvNK4GJFCSmKFkpVYyCQQWUagEyOMsV.aww_JA.Dl2SAG-BWgZ6aBByAjx1e3HoMms"
+  ],
+  "out": {
+   "logged_in": true,
+   "_permanent": true,
+   "pad": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "fn": "proxy_group_summary",
+  "args": [
+   {
+    "GLOBAL": {
+     "type": "Selector",
+     "now": "🚀 节点选择",
+     "all": [
+      "🚀 节点选择",
+      "DIRECT"
+     ]
+    },
+    "🚀 节点选择": {
+     "type": "Selector",
+     "now": "♻️ 自动选择",
+     "all": [
+      "♻️ 自动选择",
+      "HK 01"
+     ]
+    },
+    "♻️ 自动选择": {
+     "type": "URLTest",
+     "now": "HK 01",
+     "all": [
+      "HK 01",
+      "JP 01"
+     ]
+    },
+    "HK 01": {
+     "type": "Shadowsocks",
+     "history": [
+      {
+       "delay": 0
+      },
+      {
+       "delay": 123
+      }
+     ]
+    },
+    "JP 01": {
+     "type": "Vmess",
+     "history": []
+    },
+    "🏠 家宽": {
+     "type": "Selector",
+     "now": "DIRECT",
+     "all": [
+      "DIRECT"
+     ]
+    },
+    "DIRECT": {
+     "type": "Direct"
+    }
+   }
+  ],
+  "out": []
+ },
+ {
+  "fn": "parse_neighbours",
+  "args": [
+   "192.168.1.1 dev eth0 lladdr aa:bb:cc:dd:ee:01 REACHABLE\n192.168.1.20 dev eth0 lladdr AA:BB:CC:DD:EE:20 STALE\n192.168.1.30 dev eth0  FAILED\nfe80::1 dev eth0 lladdr aa:bb:cc:dd:ee:02 router REACHABLE\ngarbage\n"
+  ],
+  "out": {
+   "192.168.1.1": {
+    "mac": "aa:bb:cc:dd:ee:01",
+    "state": "REACHABLE"
+   },
+   "192.168.1.20": {
+    "mac": "aa:bb:cc:dd:ee:20",
+    "state": "STALE"
+   },
+   "192.168.1.30": {
+    "mac": "",
+    "state": "FAILED"
+   },
+   "fe80::1": {
+    "mac": "aa:bb:cc:dd:ee:02",
+    "state": "REACHABLE"
+   }
+  }
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   "192.168.1.2"
+  ],
+  "out": "192.168.1.2"
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   "::ffff:192.168.1.2"
+  ],
+  "out": "192.168.1.2"
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   " 10.0.0.1 "
+  ],
+  "out": "10.0.0.1"
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   ""
+  ],
+  "out": ""
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   null
+  ],
+  "out": ""
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   "not-ip"
+  ],
+  "out": "not-ip"
+ },
+ {
+  "fn": "normalize_source_ip",
+  "args": [
+   "fe80::1%eth0"
+  ],
+  "out": "fe80::1%eth0"
+ },
+ {
+  "fn": "au.pick_core_release",
+  "args": [
+   [
+    {
+     "tag_name": "v1.19.10",
+     "published_at": "2025-06-14T00:00:00Z",
+     "draft": false,
+     "prerelease": false
+    },
+    {
+     "tag_name": "v1.19.9",
+     "published_at": "2025-06-01T00:00:00Z"
+    },
+    {
+     "tag_name": "v1.20.0-alpha",
+     "published_at": "2025-06-15T00:00:00Z"
+    },
+    {
+     "tag_name": "Prerelease-Alpha",
+     "published_at": "2025-06-15T00:00:00Z",
+     "prerelease": true
+    },
+    {
+     "tag_name": "v1.19.8",
+     "published_at": "bad"
+    },
+    {
+     "tag_name": "v1.18.0",
+     "published_at": "2025-01-01T00:00:00Z",
+     "draft": true
+    }
+   ],
+   0,
+   1750000000.0
+  ],
+  "out": [
+   "v1.19.10",
+   "v1.19.10",
+   ""
+  ]
+ },
+ {
+  "fn": "au.pick_core_release",
+  "args": [
+   [
+    {
+     "tag_name": "v1.19.10",
+     "published_at": "2025-06-14T00:00:00Z",
+     "draft": false,
+     "prerelease": false
+    },
+    {
+     "tag_name": "v1.19.9",
+     "published_at": "2025-06-01T00:00:00Z"
+    },
+    {
+     "tag_name": "v1.20.0-alpha",
+     "published_at": "2025-06-15T00:00:00Z"
+    },
+    {
+     "tag_name": "Prerelease-Alpha",
+     "published_at": "2025-06-15T00:00:00Z",
+     "prerelease": true
+    },
+    {
+     "tag_name": "v1.19.8",
+     "published_at": "bad"
+    },
+    {
+     "tag_name": "v1.18.0",
+     "published_at": "2025-01-01T00:00:00Z",
+     "draft": true
+    }
+   ],
+   3,
+   1750000000.0
+  ],
+  "out": [
+   "v1.19.9",
+   "v1.19.10",
+   "最新稳定版 v1.19.10 发布 1.6 天，不足 3 天"
+  ]
+ },
+ {
+  "fn": "au.pick_core_release",
+  "args": [
+   [
+    {
+     "tag_name": "v1.19.10",
+     "published_at": "2025-06-14T00:00:00Z",
+     "draft": false,
+     "prerelease": false
+    },
+    {
+     "tag_name": "v1.19.9",
+     "published_at": "2025-06-01T00:00:00Z"
+    },
+    {
+     "tag_name": "v1.20.0-alpha",
+     "published_at": "2025-06-15T00:00:00Z"
+    },
+    {
+     "tag_name": "Prerelease-Alpha",
+     "published_at": "2025-06-15T00:00:00Z",
+     "prerelease": true
+    },
+    {
+     "tag_name": "v1.19.8",
+     "published_at": "bad"
+    },
+    {
+     "tag_name": "v1.18.0",
+     "published_at": "2025-01-01T00:00:00Z",
+     "draft": true
+    }
+   ],
+   30,
+   1750000000.0
+  ],
+  "out": [
+   "",
+   "v1.19.10",
+   "最新稳定版 v1.19.10 发布 1.6 天，不足 30 天"
+  ]
+ },
+ {
+  "fn": "au.pick_core_release",
+  "args": [
+   [
+    {
+     "tag_name": "v1.19.10",
+     "published_at": "2025-06-14T00:00:00Z",
+     "draft": false,
+     "prerelease": false
+    },
+    {
+     "tag_name": "v1.19.9",
+     "published_at": "2025-06-01T00:00:00Z"
+    },
+    {
+     "tag_name": "v1.20.0-alpha",
+     "published_at": "2025-06-15T00:00:00Z"
+    },
+    {
+     "tag_name": "Prerelease-Alpha",
+     "published_at": "2025-06-15T00:00:00Z",
+     "prerelease": true
+    },
+    {
+     "tag_name": "v1.19.8",
+     "published_at": "bad"
+    },
+    {
+     "tag_name": "v1.18.0",
+     "published_at": "2025-01-01T00:00:00Z",
+     "draft": true
+    }
+   ],
+   3650,
+   1750000000.0
+  ],
+  "out": [
+   "",
+   "v1.19.10",
+   "最新稳定版 v1.19.10 发布 1.6 天，不足 3650 天"
+  ]
+ },
+ {
+  "fn": "au.pick_core_release",
+  "args": [
+   [],
+   3,
+   1750000000.0
+  ],
+  "out": [
+   "",
+   "",
+   "没有找到稳定版 release"
+  ]
+ },
+ {
+  "fn": "au.pick_core_release",
+  "args": [
+   "nope",
+   3,
+   1750000000.0
+  ],
+  "out": [
+   "",
+   "",
+   "没有找到稳定版 release"
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   "0.0.0.0:53"
+  ],
+  "out": [
+   "127.0.0.1",
+   53
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   "[::]:1053"
+  ],
+  "out": [
+   "127.0.0.1",
+   1053
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   "127.0.0.1:5353"
+  ],
+  "out": [
+   "127.0.0.1",
+   5353
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   "':53'"
+  ],
+  "out": [
+   "127.0.0.1",
+   53
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   "bad"
+  ],
+  "out": [
+   "127.0.0.1",
+   53
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   ""
+  ],
+  "out": [
+   "127.0.0.1",
+   53
+  ]
+ },
+ {
+  "fn": "au.parse_listen",
+  "args": [
+   "[fd00::1]:53"
+  ],
+  "out": [
+   "fd00::1",
+   53
+  ]
+ },
+ {
+  "fn": "au.fallback_health_targets",
+  "args": [
+   "mixed-port: 7890 # comment\ndns:\n  enable: true\n  listen: 0.0.0.0:1053\n  nameserver:\n    - enable: false\nlisteners:\n  - name: in1\n    port: 10001\n  - {name: in2, type: mixed, port: '10002'}\nrules:\n  - MATCH,DIRECT\n"
+  ],
+  "out": [
+   true,
+   "0.0.0.0:1053",
+   [
+    7890,
+    10001,
+    10002
+   ]
+  ]
+ },
+ {
+  "fn": "au.fallback_health_targets",
+  "args": [
+   "dns:\n  enable: false\n"
+  ],
+  "out": [
+   false,
+   "",
+   []
+  ]
+ },
+ {
+  "fn": "au.parse_proc_net_tcp",
+  "args": [
+   "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n   0: 00000000:1ED2 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1 1\n   1: 0100007F:2382 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1 1\n   2: 0100007F:1F90 0100007F:D2F0 01 00000000:00000000 00:00000000 00000000     0        0 1 1\n"
+  ],
+  "out": [
+   7890,
+   9090
+  ]
+ },
+ {
+  "fn": "au.build_dns_query",
+  "args": [
+   "www.google.com",
+   4660
+  ],
+  "out": "1234010000010000000000000377777706676f6f676c6503636f6d0000010001"
+ },
+ {
+  "fn": "au.parse_dns_answer_count",
+  "args": [
+   "1234818000010001",
+   4660
+  ],
+  "out": [
+   0,
+   "应答太短"
+  ]
+ },
+ {
+  "fn": "au.parse_dns_answer_count",
+  "args": [
+   "123481800001000100000000",
+   4660
+  ],
+  "out": [
+   1,
+   ""
+  ]
+ },
+ {
+  "fn": "au.parse_dns_answer_count",
+  "args": [
+   "123481830001000000000000",
+   4660
+  ],
+  "out": [
+   0,
+   "RCODE=3"
+  ]
+ },
+ {
+  "fn": "au.parse_dns_answer_count",
+  "args": [
+   "432181800001000100000000",
+   4660
+  ],
+  "out": [
+   0,
+   "应答 ID 不匹配"
+  ]
+ },
+ {
+  "fn": "au.parse_dns_answer_count",
+  "args": [
+   "123401000001000100000000",
+   4660
+  ],
+  "out": [
+   0,
+   "应答 ID 不匹配"
+  ]
+ },
+ {
+  "fn": "au.core_asset",
+  "args": [
+   "v1.19.10",
+   "x86_64"
+  ],
+  "out": [
+   "mihomo-linux-amd64-compatible-v1.19.10.gz",
+   "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.10/mihomo-linux-amd64-compatible-v1.19.10.gz"
+  ]
+ },
+ {
+  "fn": "au.core_asset",
+  "args": [
+   "v1.19.10",
+   "AARCH64"
+  ],
+  "out": [
+   "mihomo-linux-arm64-v1.19.10.gz",
+   "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.10/mihomo-linux-arm64-v1.19.10.gz"
+  ]
+ },
+ {
+  "fn": "au.core_asset",
+  "args": [
+   "v1.19.10",
+   "mips"
+  ],
+  "out": [
+   "",
+   ""
+  ]
+ },
+ {
+  "fn": "au.notice_for",
+  "args": [
+   {
+    "item": "core",
+    "result": "updated",
+    "message": "ok",
+    "current": "v1.19.10",
+    "latest": "v1.19.10",
+    "from": "v1.19.9",
+    "to": "v1.19.10",
+    "detail_lines": [
+     "健康检查通过：服务、DNS"
+    ]
+   }
+  ],
+  "out": [
+   "ok",
+   "mihomo 内核已更新",
+   [
+    "v1.19.9 → v1.19.10",
+    "健康检查通过：服务、DNS"
+   ]
+  ]
+ },
+ {
+  "fn": "au.notice_for",
+  "args": [
+   {
+    "item": "core",
+    "result": "rolled_back",
+    "message": "bad",
+    "current": "v1.19.9",
+    "latest": "v1.19.10",
+    "from": "v1.19.9",
+    "to": "v1.19.10",
+    "reason": "新版本没通过健康检查：DNS 无法解析",
+    "detail_lines": [
+     "已换回"
+    ]
+   }
+  ],
+  "out": [
+   "fail",
+   "mihomo 内核更新失败，已回滚",
+   [
+    "v1.19.9 → v1.19.10",
+    "新版本没通过健康检查：DNS 无法解析",
+    "已换回"
+   ]
+  ]
+ },
+ {
+  "fn": "au.notice_for",
+  "args": [
+   {
+    "item": "core",
+    "result": "failed",
+    "message": "下载失败 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "current": "v1.19.9",
+    "latest": "v1.19.10",
+    "from": "v1.19.9",
+    "to": "v1.19.10"
+   }
+  ],
+  "out": [
+   "warn",
+   "mihomo 内核更新失败",
+   [
+    "v1.19.9 → v1.19.10",
+    "下载失败 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+    "未做任何改动，继续运行 v1.19.9"
+   ]
+  ]
+ },
+ {
+  "fn": "au.notice_for",
+  "args": [
+   {
+    "item": "ui",
+    "result": "failed",
+    "message": "Dashboard 更新失败",
+    "current": "",
+    "latest": "",
+    "from": "",
+    "to": "",
+    "reason": "下载新版本失败",
+    "detail_lines": [
+     "之前没有安装 Dashboard，代理不受影响"
+    ]
+   }
+  ],
+  "out": [
+   "warn",
+   "Dashboard 更新失败",
+   [
+    "下载新版本失败",
+    "之前没有安装 Dashboard，代理不受影响"
+   ]
+  ]
+ },
+ {
+  "fn": "au.notice_for",
+  "args": [
+   {
+    "item": "ui",
+    "result": "up_to_date",
+    "message": "nothing",
+    "current": "",
+    "latest": "",
+    "from": "",
+    "to": ""
+   }
+  ],
+  "out": null
+ },
+ {
+  "fn": "au.notice_for",
+  "args": [
+   {
+    "item": "panel",
+    "result": "failed",
+    "message": "x",
+    "current": "0.1.63",
+    "latest": "0.1.64",
+    "from": "0.1.63",
+    "to": "0.1.64",
+    "reason": "升级没有完成"
+   }
+  ],
+  "out": [
+   "warn",
+   "管理面板更新失败",
+   [
+    "v0.1.63 → v0.1.64",
+    "升级没有完成",
+    "未做任何改动，继续运行 v0.1.63"
+   ]
+  ]
+ },
+ {
+  "fn": "au.subject_of",
+  "args": [
+   "Dashboard",
+   "已更新"
+  ],
+  "out": "Dashboard 已更新"
+ },
+ {
+  "fn": "au.subject_of",
+  "args": [
+   "mihomo 内核",
+   "已更新"
+  ],
+  "out": "mihomo 内核已更新"
+ },
+ {
+  "fn": "au.subject_of",
+  "args": [
+   "管理面板",
+   "已更新"
+  ],
+  "out": "管理面板已更新"
+ },
+ {
+  "fn": "au.short_text",
+  "args": [
+   "  a   b ",
+   60
+  ],
+  "out": "a b"
+ },
+ {
+  "fn": "au.short_text",
+  "args": [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   60
+  ],
+  "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+ },
+ {
+  "fn": "au.short_text",
+  "args": [
+   "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中",
+   60
+  ],
+  "out": "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中…"
+ },
+ {
+  "fn": "devices_sequence",
+  "args": [
+   [
+    [
+     {
+      "id": "a",
+      "upload": 100,
+      "download": 1000,
+      "metadata": {
+       "sourceIP": "192.168.1.10",
+       "host": "example.com",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "HK 01",
+       "🚀 节点选择"
+      ],
+      "rule": "DOMAIN-SUFFIX",
+      "rulePayload": ""
+     },
+     {
+      "id": "b",
+      "upload": 5,
+      "download": 50,
+      "metadata": {
+       "sourceIP": "192.168.1.11",
+       "host": "",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "DIRECT"
+      ],
+      "rule": "GEOIP",
+      "rulePayload": ""
+     },
+     {
+      "id": "c",
+      "upload": 1,
+      "download": 2,
+      "metadata": {
+       "sourceIP": "::ffff:192.168.1.10",
+       "host": "cdn.example.com",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "DIRECT"
+      ],
+      "rule": "MATCH",
+      "rulePayload": ""
+     },
+     {
+      "id": "p",
+      "upload": 10,
+      "download": 10,
+      "metadata": {
+       "sourceIP": "8.8.8.8",
+       "host": "x.com",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "DIRECT"
+      ],
+      "rule": "",
+      "rulePayload": ""
+     }
+    ],
+    [
+     {
+      "id": "a",
+      "upload": 300,
+      "download": 5000,
+      "metadata": {
+       "sourceIP": "192.168.1.10",
+       "host": "example.com",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "HK 01",
+       "🚀 节点选择"
+      ],
+      "rule": "DOMAIN-SUFFIX",
+      "rulePayload": ""
+     },
+     {
+      "id": "b",
+      "upload": 2,
+      "download": 20,
+      "metadata": {
+       "sourceIP": "192.168.1.11",
+       "host": "",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "DIRECT"
+      ],
+      "rule": "GEOIP",
+      "rulePayload": ""
+     },
+     {
+      "id": "d",
+      "upload": 7,
+      "download": 70,
+      "metadata": {
+       "sourceIP": "192.168.1.12",
+       "host": "new.example.org",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "JP 01"
+      ],
+      "rule": "RULE-SET",
+      "rulePayload": ""
+     }
+    ],
+    [
+     {
+      "id": "a",
+      "upload": 310,
+      "download": 5100,
+      "metadata": {
+       "sourceIP": "192.168.1.10",
+       "host": "example.com",
+       "destinationIP": "1.2.3.4",
+       "type": "HTTPS",
+       "network": "tcp"
+      },
+      "chains": [
+       "HK 01",
+       "🚀 节点选择"
+      ],
+      "rule": "DOMAIN-SUFFIX",
+      "rulePayload": ""
+     }
+    ]
+   ],
+   1750000000
+  ],
+  "out": {
+   "counts": [
+    3,
+    3,
+    1
+   ],
+   "snapshot": {
+    "devices": [
+     {
+      "ip": "192.168.1.10",
+      "kind": "lan",
+      "mac": "",
+      "note": "",
+      "online": true,
+      "is_gateway": false,
+      "is_upstream_router": false,
+      "seen_via": "traffic",
+      "neighbour_state": "",
+      "inbounds": {
+       "HTTPS": 2
+      },
+      "inbound_types": [
+       "HTTPS"
+      ],
+      "remote_ips": [],
+      "remote_ip_count": 0,
+      "last_seen": 1750000010,
+      "first_seen": 1750000000,
+      "active_connections": 1,
+      "rate_up": 2,
+      "rate_down": 20,
+      "upload_total": 311,
+      "download_total": 5102,
+      "top_domains": [
+       {
+        "host": "example.com",
+        "bytes": 5410,
+        "count": 1
+       },
+       {
+        "host": "cdn.example.com",
+        "bytes": 3,
+        "count": 1
+       }
+      ],
+      "chains": [
+       {
+        "label": "🚀 节点选择 → HK 01",
+        "bytes": 5410
+       },
+       {
+        "label": "DIRECT",
+        "bytes": 3
+       }
+      ],
+      "last_host": "example.com"
+     },
+     {
+      "ip": "192.168.1.11",
+      "kind": "lan",
+      "mac": "",
+      "note": "",
+      "online": true,
+      "is_gateway": false,
+      "is_upstream_router": false,
+      "seen_via": "traffic",
+      "neighbour_state": "",
+      "inbounds": {
+       "HTTPS": 2
+      },
+      "inbound_types": [
+       "HTTPS"
+      ],
+      "remote_ips": [],
+      "remote_ip_count": 0,
+      "last_seen": 1750000005,
+      "first_seen": 1750000000,
+      "active_connections": 0,
+      "rate_up": 0,
+      "rate_down": 0,
+      "upload_total": 7,
+      "download_total": 70,
+      "top_domains": [
+       {
+        "host": "1.2.3.4",
+        "bytes": 77,
+        "count": 2
+       }
+      ],
+      "chains": [
+       {
+        "label": "DIRECT",
+        "bytes": 77
+       }
+      ],
+      "last_host": "1.2.3.4"
+     },
+     {
+      "ip": "192.168.1.12",
+      "kind": "lan",
+      "mac": "",
+      "note": "",
+      "online": true,
+      "is_gateway": false,
+      "is_upstream_router": false,
+      "seen_via": "traffic",
+      "neighbour_state": "",
+      "inbounds": {
+       "HTTPS": 1
+      },
+      "inbound_types": [
+       "HTTPS"
+      ],
+      "remote_ips": [],
+      "remote_ip_count": 0,
+      "last_seen": 1750000005,
+      "first_seen": 1750000005,
+      "active_connections": 0,
+      "rate_up": 0,
+      "rate_down": 0,
+      "upload_total": 7,
+      "download_total": 70,
+      "top_domains": [
+       {
+        "host": "new.example.org",
+        "bytes": 77,
+        "count": 1
+       }
+      ],
+      "chains": [
+       {
+        "label": "JP 01",
+        "bytes": 77
+       }
+      ],
+      "last_host": "new.example.org"
+     }
+    ],
+    "data_source": "mihomo",
+    "ikuai": {
+     "configured": false,
+     "ok": false,
+     "error": "",
+     "error_at": 0,
+     "fetched_at": 0
+    },
+    "proxy_via_router": null,
+    "controller": {
+     "reachable": true,
+     "error": "",
+     "error_at": 0,
+     "base_url": "http://127.0.0.1:9090"
+    },
+    "sampled_at": 1750000010,
+    "sample_interval": 5,
+    "online_seconds": 90,
+    "sampler_running": false,
+    "upstream_router": "",
+    "totals": {
+     "devices": 3,
+     "online": 3,
+     "lan_total": 3,
+     "lan_online": 3,
+     "neighbour_only": 0,
+     "upload": 325,
+     "download": 5242,
+     "rate_up": 2,
+     "rate_down": 20
+    }
+   },
+   "summary": {
+    "online": 4,
+    "total": 4,
+    "lan_online": 3,
+    "lan_total": 3
+   }
+  }
+ },
+ {
+  "fn": "traffic_sequence",
+  "args": [
+   [
+    {
+     "downloadTotal": 1000,
+     "uploadTotal": 100,
+     "connections": [
+      {
+       "id": "a",
+       "upload": 100,
+       "download": 1000,
+       "metadata": {
+        "sourceIP": "192.168.1.10",
+        "host": "",
+        "destinationIP": "1.2.3.4",
+        "type": "HTTPS",
+        "network": "tcp"
+       },
+       "chains": [
+        "HK 01"
+       ],
+       "rule": "MATCH",
+       "rulePayload": ""
+      }
+     ]
+    },
+    {
+     "downloadTotal": 4000,
+     "uploadTotal": 300,
+     "connections": [
+      {
+       "id": "a",
+       "upload": 200,
+       "download": 3000,
+       "metadata": {
+        "sourceIP": "192.168.1.10",
+        "host": "",
+        "destinationIP": "1.2.3.4",
+        "type": "HTTPS",
+        "network": "tcp"
+       },
+       "chains": [
+        "HK 01"
+       ],
+       "rule": "MATCH",
+       "rulePayload": ""
+      },
+      {
+       "id": "l",
+       "upload": 500,
+       "download": 50,
+       "metadata": {
+        "sourceIP": "10.9.0.2",
+        "host": "",
+        "destinationIP": "1.2.3.4",
+        "type": "HTTPS",
+        "network": "tcp",
+        "inboundName": "peer-in"
+       },
+       "chains": [
+        "DIRECT"
+       ],
+       "rule": "IN-NAME",
+       "rulePayload": ""
+      }
+     ]
+    },
+    {
+     "downloadTotal": 4500,
+     "uploadTotal": 900,
+     "connections": [
+      {
+       "id": "l",
+       "upload": 1000,
+       "download": 80,
+       "metadata": {
+        "sourceIP": "10.9.0.2",
+        "host": "",
+        "destinationIP": "1.2.3.4",
+        "type": "HTTPS",
+        "network": "tcp",
+        "inboundName": "peer-in"
+       },
+       "chains": [
+        "DIRECT"
+       ],
+       "rule": "IN-NAME",
+       "rulePayload": ""
+      }
+     ]
+    },
+    {
+     "downloadTotal": 10,
+     "uploadTotal": 5,
+     "connections": []
+    }
+   ],
+   1750000000
+  ],
+  "out": {
+   "summary": {
+    "today": {
+     "date": "2025-06-15",
+     "down": 4430,
+     "up": 135
+    },
+    "yesterday": null
+   },
+   "series": [
+    {
+     "t": 1750000005,
+     "down": 690,
+     "up": 0
+    },
+    {
+     "t": 1750000010,
+     "down": 194,
+     "up": 26
+    }
+   ]
+  }
+ }
+]
