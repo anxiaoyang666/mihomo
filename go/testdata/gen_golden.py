@@ -320,6 +320,81 @@ for i, sample in enumerate(TSAMPLES):
 cases.append({"fn": "traffic_sequence", "args": [TSAMPLES, T0], "out": {"summary": norm(app.traffic_daily_summary(now=T0 + 20)),
                                                                         "series": norm(app.traffic_series())}})
 
+# ------------------------------------------------------------------ stateful: iKuai online -> offline -> online
+# Replays a scripted iKuai router through poll_ikuai + devices_snapshot. Covers the factory case where a
+# device (10.10.30.108) drops offline: its clients-offline record carries iKuai's own cumulative counter
+# (12.35 GB) while the online record only has the current session (6.8 KB). The offline list is only
+# refreshed every IKUAI_SLOW_INTERVAL seconds, so whether the offline row shows up depends on that phase.
+GB = 1024 ** 3
+
+
+def ik_client(ip, mac, **fields):
+    row = {"ip_addr": ip, "mac": mac, "comment": "", "hostname": "", "termname": "", "client_type": "Unknown",
+           "client_vendor": "Unknown", "client_model": "", "device_type": "", "upload": 0, "download": 0,
+           "uprate": "", "downrate": "", "total_up": 0, "total_down": 0, "today_total": 0, "connect_num": 0,
+           "uptime": "2026-11-30 08:00:00", "timestamp": T0, "interface": "lan1", "ssid": "", "signal": 0}
+    row.update(fields)
+    return row
+
+
+IK_PC = ik_client("10.10.30.20", "02:00:00:00:30:20", comment="办公电脑", upload=100, download=2000,
+                  total_up=3 * GB, total_down=int(67.4 * GB), connect_num=5)
+IK_DEV_ON = ik_client("10.10.30.108", "02:00:00:00:31:08", termname="扫码枪", upload=1, download=2,
+                      total_up=1000, total_down=6963, connect_num=1)
+IK_DEV_OFF = ik_client("10.10.30.108", "02:00:00:00:31:08", termname="扫码枪", total_up=int(0.4 * GB),
+                       total_down=int(12.35 * GB), today_total=4096, logout_time=T0 + 15)
+IK_OLD = ik_client("10.10.30.200", "02:00:00:00:32:00", termname="旧手机", total_down=12345, logout_time=T0 - 86400)
+# (now, force_slow, online, offline, static, fail_paths)
+IK_STEPS = [
+    (T0, False, [IK_PC, IK_DEV_ON], [IK_OLD], [], []),                # first poll: fast + slow
+    (T0 + 20, False, [IK_PC], [IK_DEV_OFF, IK_OLD], [], []),          # went offline, offline list not refreshed yet
+    (T0 + 300, False, [IK_PC], [IK_DEV_OFF, IK_OLD], [], []),         # slow refresh: listed offline with iKuai's counter
+    (T0 + 310, False, [IK_PC, IK_DEV_ON], [IK_DEV_OFF, IK_OLD], [], []),  # back online, offline list still stale
+    (T0 + 600, False, [IK_PC, IK_DEV_ON], [IK_OLD], [], []),          # slow refresh again
+    (T0 + 610, False, [IK_PC], [IK_DEV_OFF, IK_OLD], [], ["/clients-offline"]),  # offline fetch fails: keep old list
+    (T0 + 900, True, [IK_PC], [IK_DEV_OFF, IK_OLD], [], []),          # forced slow refresh
+]
+
+
+def ikuai_sequence(steps):
+    with app.DEVICE_LOCK:
+        app.DEVICE_STATE.update({"devices": {}, "notes": {}, "prev": {}, "sampled_at": 0, "controller_error": "",
+                                 "controller_error_at": 0, "local_ips": set(app.LOOPBACK_IPS), "macs": {},
+                                 "neighbours": {}, "upstream_router": "", "dirty": False})
+    with app.IKUAI_LOCK:
+        app.IKUAI_TODAY.update({"date": "", "last": {}, "today": {}})
+    app.reset_ikuai_state()
+    app.write_env({"IKUAI_URL": "https://10.10.30.1", "IKUAI_TOKEN": "tok-golden"})
+    current = {}
+
+    def fake(base_url, token, path, params=None, timeout=5):
+        if any(path.endswith(f) for f in current["fail"]):
+            raise RuntimeError("HTTP 500")
+        if path.endswith("/clients-online"):
+            return {"code": 0, "results": {"data": current["online"], "total": len(current["online"])}}
+        if path.endswith("/clients-offline"):
+            return {"code": 0, "results": {"offline_data": current["offline"], "offline_total": len(current["offline"])}}
+        if path.endswith("/dhcp/static"):
+            return {"code": 0, "results": {"static_data": current["static"], "static_total": len(current["static"])}}
+        raise AssertionError(path)
+
+    original = app.ikuai_http_get
+    app.ikuai_http_get = fake
+    out = []
+    try:
+        for now, force_slow, online, offline, static, fail in steps:
+            current.update({"online": online, "offline": offline, "static": static, "fail": fail})
+            app.poll_ikuai(now=now, force_slow=force_slow)
+            out.append(norm(app.devices_snapshot(now=now)))
+    finally:
+        app.ikuai_http_get = original
+        app.reset_ikuai_state()
+        app.write_env({"IKUAI_URL": "", "IKUAI_TOKEN": ""})
+    return out
+
+
+cases.append({"fn": "ikuai_sequence", "args": [norm(IK_STEPS)], "out": ikuai_sequence(IK_STEPS)})
+
 OUT.write_text(json.dumps(cases, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print(f"wrote {len(cases)} cases to {OUT}")
 import shutil  # noqa: E402

@@ -6,6 +6,7 @@ package panel
 import (
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -229,6 +230,8 @@ func runGolden(t *testing.T, c goldenCase) any {
 			counts = append(counts, pn.ApplyConnectionsSample(sample.([]any), t0+int64(5*i), map[string]bool{}))
 		}
 		return M{"counts": counts, "snapshot": pn.DevicesSnapshot(t0 + 10), "summary": pn.devicesSummary(t0 + 10)}
+	case "ikuai_sequence":
+		return ikuaiSequence(t, a[0].([]any))
 	case "traffic_sequence":
 		pn := testPanel(t)
 		t0 := a[1].(float64)
@@ -299,4 +302,56 @@ func TestGoldenAgainstPython(t *testing.T) {
 			t.Errorf("#%d %s args=%s\n python: %s\n     go: %s", i, label, args, jsonMarshal(c.Out), jsonMarshal(got))
 		}
 	}
+}
+
+func toClientList(v any) []any {
+	if v == nil {
+		return []any{}
+	}
+	return v.([]any)
+}
+
+// ikuaiSequence replays gen_golden.py's scripted iKuai router (online -> offline -> online)
+// through pollIkuai + DevicesSnapshot.
+func ikuaiSequence(t *testing.T, steps []any) []M {
+	pn := testPanel(t)
+	if err := pn.WriteEnv(map[string]string{"IKUAI_URL": "https://10.10.30.1", "IKUAI_TOKEN": "tok-golden"}); err != nil {
+		t.Fatal(err)
+	}
+	var online, offline, static []any
+	var fail []string
+	pn.IkuaiGet = func(baseURL, token, path string, params [][2]string) (any, error) {
+		for _, f := range fail {
+			if strings.HasSuffix(path, f) {
+				return nil, errors.New("HTTP 500")
+			}
+		}
+		res := map[string]any{}
+		switch {
+		case strings.HasSuffix(path, "/clients-online"):
+			res = map[string]any{"data": online, "total": float64(len(online))}
+		case strings.HasSuffix(path, "/clients-offline"):
+			res = map[string]any{"offline_data": offline, "offline_total": float64(len(offline))}
+		case strings.HasSuffix(path, "/dhcp/static"):
+			res = map[string]any{"static_data": static, "static_total": float64(len(static))}
+		default:
+			t.Fatalf("unexpected path %s", path)
+		}
+		return map[string]any{"code": float64(0), "results": res}, nil
+	}
+	var out []M
+	for _, raw := range steps {
+		s := raw.([]any)
+		online, offline, static = toClientList(s[2]), toClientList(s[3]), toClientList(s[4])
+		fail = nil
+		for _, f := range toClientList(s[5]) {
+			fail = append(fail, f.(string))
+		}
+		now := int64(num(s[0]))
+		if err := pn.pollIkuai(now, s[1].(bool), nil); err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, pn.DevicesSnapshot(now))
+	}
+	return out
 }

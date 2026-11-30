@@ -269,6 +269,38 @@ class IkuaiSnapshotTest(IkuaiTestBase):
         self.assertEqual({call[2] for call in self.fake.calls}, {app.IKUAI_ONLINE_PATH, app.IKUAI_STATIC_PATH, app.IKUAI_OFFLINE_PATH})
         self.assertTrue(all(call[0] == "https://" + ROUTER and call[1] == "tok-123" for call in self.fake.calls))
 
+    def test_device_going_offline_uses_slow_offline_list(self):
+        """离线期间的设备行来自每 300 秒才刷新一次的 clients-offline，流量取那条记录里爱快的累计值；
+        重新上线后在线记录优先。Go 版 golden 用例 ikuai_sequence 覆盖同一时间线。"""
+        app = self.app
+        self.configure()
+        pc = client("10.10.30.20", "02:00:00:00:30:20", total_down=67 * 1024 ** 3)
+        dev_on = client("10.10.30.108", "02:00:00:00:31:08", total_down=6963)
+        dev_off = client("10.10.30.108", "02:00:00:00:31:08", total_down=12 * 1024 ** 3, logout_time=1015)
+        self.fake.online, self.fake.offline = [pc, dev_on], []
+        app.poll_ikuai(now=1000)
+
+        def rows(now):
+            snap = app.devices_snapshot(now=now)
+            return {row["ip"]: row for row in snap["devices"]}, snap["totals"]["download"]
+
+        self.fake.online, self.fake.offline = [pc], [dev_off]
+        app.poll_ikuai(now=1020)                 # 已下线，但离线列表还没到刷新时间
+        by_ip, total = rows(1020)
+        self.assertNotIn("10.10.30.108", by_ip)
+        self.assertEqual(total, 67 * 1024 ** 3)
+        app.poll_ikuai(now=1300)                 # 离线列表刷新：列成离线，带爱快的累计值
+        by_ip, total = rows(1300)
+        self.assertFalse(by_ip["10.10.30.108"]["online"])
+        self.assertEqual(by_ip["10.10.30.108"]["download_total"], 12 * 1024 ** 3)
+        self.assertEqual(total, 79 * 1024 ** 3)
+        self.fake.online = [pc, dev_on]          # 重新上线，离线列表还是旧的：在线记录优先
+        app.poll_ikuai(now=1310)
+        by_ip, total = rows(1310)
+        self.assertTrue(by_ip["10.10.30.108"]["online"])
+        self.assertEqual(by_ip["10.10.30.108"]["download_total"], 6963)
+        self.assertEqual(total, 67 * 1024 ** 3 + 6963)
+
     def test_falls_back_to_mihomo_when_not_configured_or_never_ok(self):
         app = self.app
         app.apply_connections_sample([conn("a", "10.10.10.3", 1, 1)], now=1000)
