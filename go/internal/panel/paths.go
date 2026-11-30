@@ -6,7 +6,7 @@ import (
 )
 
 // PanelVersion must equal PANEL_VERSION in manager/app.py (a test checks it).
-const PanelVersion = "0.1.64"
+const PanelVersion = "0.2.0"
 
 const (
 	DefaultPanelRepoURL  = "https://github.com/anxiaoyang666/mihomo.git"

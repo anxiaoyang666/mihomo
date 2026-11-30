@@ -1,5 +1,4 @@
 # 发布 Go 版面板：推送 vX.Y.Z tag 时编译 linux/amd64、linux/arm64，连同面板文件包和 SHA256SUMS 传到 GitHub Releases。
-# 推送 workflow 文件需要 workflow 权限，所以暂时放在这里；主人把它挪到 .github/workflows/release-go.yml 才会生效。
 #
 # 版本号：tag 必须是 v<PANEL_VERSION>，而且 app.py 的 PANEL_VERSION 和 go/internal/panel/paths.go 的
 # PanelVersion 必须相同（下面会检查）。带 "-" 的 tag（如 v0.1.65-rc1）发成预发布，设备不会自动升级到预发布。

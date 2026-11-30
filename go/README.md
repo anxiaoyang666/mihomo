@@ -61,7 +61,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dis
   （登录、鉴权、XHR 校验、设置保存、规则保存/同步、配置、日志、账号……），比较响应和留下的
   `.env`、`config.yaml`、`rules/*.yaml`、crontab。`crontab`、`systemctl`、`mihomo-core` 都用 PATH 上的假脚本，
   不会碰本机。
-- `deploy/ci-go-job.yml` 是跑上面全部内容的 CI job（gofmt、vet、`test -race`、交叉编译、两边对照），需要有 workflow 权限的人把它加进 `.github/workflows/ci.yml`。
+- `.github/workflows/ci.yml` 的 `go` job 在每次推送和 PR 上跑上面全部内容（gofmt、vet、`test -race`、交叉编译、两边对照、升级模拟）。
 
 ## 在线升级
 
@@ -170,10 +170,9 @@ Go 版的「升级面板」和自动更新的 panel 项只看发布页（自动�
 
 ## 发布流程
 
-1. 把 `deploy/release-go.yml` 挪到 `.github/workflows/release-go.yml`（需要 workflow 权限，所以暂时放在 deploy/）。
-   顺便把 `deploy/ci-go-job.yml` 的 job 加进 `.github/workflows/ci.yml`。
+1. 发布 workflow 是 `.github/workflows/release-go.yml`（推送 `v*.*.*` tag 时触发）。
 2. 升版本：`remote-root/etc/mihomo/manager/app.py` 的 `PANEL_VERSION`、`go/internal/panel/paths.go` 的 `PanelVersion`
-   （以及 `tests/test_panel_upgrade_contract.py` 里写死的版本号）改成同一个 `X.Y.Z`，合并到 main。
+   （以及 `tests/` 里几个契约测试写死的版本号）改成同一个 `X.Y.Z`，合并到 main。
 3. 在 main 上打 tag 并推送：`git tag vX.Y.Z && git push origin vX.Y.Z`。workflow 会检查 tag 和两处版本一致、
    跑 `go vet`/`go test`、编译两个架构、确认二进制 `version` 输出、打文件包、写 `SHA256SUMS`，
    然后 `gh release create` 发布正式版。
@@ -193,7 +192,7 @@ Go 版的「升级面板」和自动更新的 panel 项只看发布页（自动�
 `/usr`、`/var`、crontab、systemd）：本地假 GitHub 发布、`fakebin/` 里的假 `systemctl`/`crontab`、用 `-tags simgithub`
 编译的二进制（只有这种构建会把 api.github.com / github.com 改到本地；发布构建不含这段代码）。场景：
 
-- A：Python 0.1.64 在跑 → 面板按钮切到 Go 0.2.0 → 自动更新到 Go 0.3.0 → 按钮升级到一个 `serve` 就崩的 0.4.0 →
+- A：Python 版（仓库当前的 `PANEL_VERSION`）在跑 → 面板按钮切到 Go 0.2.0 → 自动更新到 Go 0.3.0 → 按钮升级到一个 `serve` 就崩的 0.4.0 →
   健康检查失败，换回 `.bak`（0.3.0）并通知，之后不再提示 0.4.0。
 - B：Python 在跑 → 自动更新切到一个会崩的 Go 0.2.0 → 健康检查失败，回退到 Python（单元、cron、Go 二进制都恢复）并通知，
   下一次自动更新不再切换。

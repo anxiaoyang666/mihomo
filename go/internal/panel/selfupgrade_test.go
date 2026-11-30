@@ -216,15 +216,15 @@ func readFile(t *testing.T, path string) string {
 }
 
 func TestParseGoRelease(t *testing.T) {
-	f := newFakeRelease(t, "0.2.0")
+	f := newFakeRelease(t, "9.0.0")
 	doc := f.document()
 	rel, why := ParseGoRelease(any(doc), "acme", "mihomo", goarchForTest())
-	if rel == nil || rel.Version != "0.2.0" || rel.Tag != "v0.2.0" || !strings.HasSuffix(rel.Binary.URL, "/v0.2.0/mihomo-manager-linux-"+goarchForTest()) {
+	if rel == nil || rel.Version != "9.0.0" || rel.Tag != "v9.0.0" || !strings.HasSuffix(rel.Binary.URL, "/v9.0.0/mihomo-manager-linux-"+goarchForTest()) {
 		t.Fatalf("rel=%+v why=%s", rel, why)
 	}
 	cases := map[string]func(m map[string]any){
 		"预发布":       func(m map[string]any) { m["prerelease"] = true },
-		"不是 vX.Y.Z": func(m map[string]any) { m["tag_name"] = "v0.2.0-rc1" },
+		"不是 vX.Y.Z": func(m map[string]any) { m["tag_name"] = "v9.0.0-rc1" },
 		"没有 SHA256SUMS": func(m map[string]any) {
 			var keep []any
 			for _, a := range m["assets"].([]any) {
@@ -273,12 +273,12 @@ func downloadErr(t *testing.T, e *upgradeEnv) error {
 func TestDownloadGoReleaseVerification(t *testing.T) {
 	bin := GoReleaseBinaryPrefix + goarchForTest()
 	t.Run("ok", func(t *testing.T) {
-		if err := downloadErr(t, newUpgradeEnv(t, "0.2.0")); err != nil {
+		if err := downloadErr(t, newUpgradeEnv(t, "9.0.0")); err != nil {
 			t.Fatal(err)
 		}
 	})
 	t.Run("digest mismatch", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		doc := e.rel.document()
 		e.pn.HTTP.Transport = roundTripFunc(func(u string) (int, string) {
 			if strings.Contains(u, "/releases/latest") {
@@ -286,7 +286,7 @@ func TestDownloadGoReleaseVerification(t *testing.T) {
 				return 200, string(b)
 			}
 			if strings.HasSuffix(u, "/"+bin) {
-				return 200, string(fakeBinary("0.2.0")) + "# tampered\n"
+				return 200, string(fakeBinary("9.0.0")) + "# tampered\n"
 			}
 			return e.rel.transport()(u)
 		})
@@ -295,7 +295,7 @@ func TestDownloadGoReleaseVerification(t *testing.T) {
 		}
 	})
 	t.Run("SHA256SUMS mismatch without API digest", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		e.rel.digests = false
 		e.rel.sums = strings.Repeat("0", 64) + "  " + bin + "\n" + sha(e.rel.files[GoReleaseFilesAsset]) + "  " + GoReleaseFilesAsset + "\n"
 		if err := downloadErr(t, e); err == nil || !strings.Contains(err.Error(), "SHA256SUMS 不一致") {
@@ -303,14 +303,14 @@ func TestDownloadGoReleaseVerification(t *testing.T) {
 		}
 	})
 	t.Run("missing from SHA256SUMS", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		e.rel.sums = sha(e.rel.files[bin]) + "  " + bin + "\n"
 		if err := downloadErr(t, e); err == nil || !strings.Contains(err.Error(), "SHA256SUMS 里没有") {
 			t.Fatalf("err = %v", err)
 		}
 	})
 	t.Run("proxy without digest is refused", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		os.WriteFile(e.pn.P.EnvFile, []byte("MIHOMO_PANEL_REPO_URL="+testRepo+"\nGH_PROXY=https://proxy.example/\nGH_PROXY_BINARIES=true\n"), 0o600)
 		e.rel.digests = false
 		e.rel.directOK = false
@@ -322,7 +322,7 @@ func TestDownloadGoReleaseVerification(t *testing.T) {
 		}
 	})
 	t.Run("proxy with digest is accepted", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		os.WriteFile(e.pn.P.EnvFile, []byte("MIHOMO_PANEL_REPO_URL="+testRepo+"\nGH_PROXY=https://proxy.example/\nGH_PROXY_BINARIES=true\n"), 0o600)
 		e.rel.directOK = false
 		if err := downloadErr(t, e); err != nil {
@@ -330,14 +330,14 @@ func TestDownloadGoReleaseVerification(t *testing.T) {
 		}
 	})
 	t.Run("binary reports another version", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		e.rel.files[bin] = fakeBinary("0.1.0")
 		if err := downloadErr(t, e); err == nil || !strings.Contains(err.Error(), "报告的版本是 0.1.0") {
 			t.Fatalf("err = %v", err)
 		}
 	})
 	t.Run("files of another version", func(t *testing.T) {
-		e := newUpgradeEnv(t, "0.2.0")
+		e := newUpgradeEnv(t, "9.0.0")
 		e.rel.files[GoReleaseFilesAsset] = releaseFiles(t, "0.1.99")
 		if err := downloadErr(t, e); err == nil || !strings.Contains(err.Error(), "面板版本 0.1.99") {
 			t.Fatalf("err = %v", err)
@@ -352,7 +352,7 @@ func TestDownloadGoReleaseVerification(t *testing.T) {
 		"go/ other": {{name: "go/internal/x.go", body: "x"}},
 	} {
 		t.Run("tar "+name, func(t *testing.T) {
-			e := newUpgradeEnv(t, "0.2.0")
+			e := newUpgradeEnv(t, "9.0.0")
 			e.rel.files[GoReleaseFilesAsset] = makeTarGz(t, entries)
 			if err := downloadErr(t, e); err == nil || !strings.Contains(err.Error(), "无法解压") {
 				t.Fatalf("err = %v", err)
