@@ -203,22 +203,43 @@ func TestUIUpdateRestoresOnFailure(t *testing.T) {
 	}
 }
 
-func TestPanelItemSkippedInGoBuild(t *testing.T) {
+func TestPanelItemFromGoReleases(t *testing.T) {
 	rt, fc := newFakeRuntime(t, "v1.19.9", "v1.19.10", time.Now(), true)
-	os.WriteFile(rt.Panel.P.EnvFile, []byte("AUTO_UPDATE_PANEL_MIN_AGE_DAYS=0\n"), 0o600)
-	rt.Panel.HTTP.Transport = roundTripFunc(func(url string) (int, string) {
-		if strings.HasPrefix(url, "https://api.github.com/") {
-			return 403, "rate limited" // falls back to raw.githubusercontent.com
-		}
-		return 200, "PANEL_VERSION = \"9.9.9\"\n"
-	})
-	r := rt.runPanelUpgrade(rt.Panel.ReadAutoUpdateState(rt.StateFile), rt.Panel.AutoUpdateSettings())
-	if r["result"] != "skipped" || !strings.Contains(r["message"].(string), "v9.9.9") {
-		t.Fatalf("report = %v", r)
+	os.WriteFile(rt.Panel.P.EnvFile, []byte("AUTO_UPDATE_PANEL_MIN_AGE_DAYS=2\n"), 0o600)
+	published := time.Unix(int64(rt.Now()), 0).Add(-24 * time.Hour).UTC().Format(time.RFC3339)
+	rel := &GoRelease{Version: "9.9.9", Tag: "v9.9.9", PublishedAt: published}
+	rt.GoRelease = func() (*GoRelease, string, string) { return rel, "9.9.9", "" }
+	calls := 0
+	rt.UpgradePanel = func() (bool, string, bool) { calls++; return true, "ok", true }
+	s := rt.Panel.AutoUpdateSettings()
+	if r := rt.runPanelUpgrade(rt.Panel.ReadAutoUpdateState(rt.StateFile), s); r["result"] != "skipped" || !strings.Contains(r["message"].(string), "不足 2 天") || calls != 0 {
+		t.Fatalf("too new: %v", r)
+	}
+	s.PanelMinAgeDays = 0
+	if r := rt.runPanelUpgrade(rt.Panel.ReadAutoUpdateState(rt.StateFile), s); r["result"] != "started" || r["to"] != "9.9.9" || calls != 1 {
+		t.Fatalf("started: %v", r)
+	}
+	rt.GoRelease = func() (*GoRelease, string, string) { return nil, PanelVersion, "已是最新" }
+	if r := rt.checkPanel(s); r["result"] != "up_to_date" {
+		t.Fatalf("up to date: %v", r)
+	}
+	rt.GoRelease = func() (*GoRelease, string, string) { return nil, "", "HTTP Error 404: Not Found" }
+	r := rt.checkPanel(s)
+	if r["result"] != "skipped" || !strings.Contains(r["message"].(string), "404") {
+		t.Fatalf("lookup failed: %v", r)
 	}
 	rt.notifyResult(r)
-	if len(fc.notices) != 0 {
-		t.Fatalf("skipped panel must not notify: %v", fc.notices)
+	rt.GoRelease = func() (*GoRelease, string, string) { return rel, "9.9.9", "" }
+	rt.UpgradePanel = func() (bool, string, bool) {
+		return false, "新版本发布包校验失败，没有改动任何文件：\nboom", false
+	}
+	r = rt.runPanelUpgrade(rt.Panel.ReadAutoUpdateState(rt.StateFile), s)
+	if r["result"] != "failed" {
+		t.Fatalf("failed: %v", r)
+	}
+	rt.notifyResult(r)
+	if len(fc.notices) != 1 {
+		t.Fatalf("only the failure notifies: %v", fc.notices)
 	}
 }
 

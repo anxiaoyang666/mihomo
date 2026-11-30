@@ -96,6 +96,7 @@ type UpdateRuntime struct {
 	ListeningPorts func() map[int]bool
 	Notify         func(title, content string) bool
 	UpgradePanel   func() (bool, string, bool)
+	GoRelease      func() (*GoRelease, string, string)
 	HealthTimeout  time.Duration
 	HealthInterval time.Duration
 	Echo           func(string)
@@ -157,7 +158,9 @@ func NewUpdateRuntime(pn *Panel) *UpdateRuntime {
 		}
 		return true
 	}
-	rt.UpgradePanel = pn.UpgradePanel
+	// auto-update sends its own failure notice
+	rt.UpgradePanel = func() (bool, string, bool) { return pn.upgradePanel(false) }
+	rt.GoRelease = pn.GoUpgradeCandidate
 	return rt
 }
 
@@ -1092,44 +1095,45 @@ func (rt *UpdateRuntime) updateUI(s AutoUpdateSettings, state M, dryRun bool) M 
 
 // ---------------------------------------------------------------- panel
 
+// checkPanel looks at GitHub Releases (the Go panel upgrades from release
+// binaries); the waiting period counts from the release's published_at.
 func (rt *UpdateRuntime) checkPanel(s AutoUpdateSettings) M {
 	current := PanelVersion
-	remote := rt.Panel.RemotePanelVersion()
-	if remote["success"] != true {
-		return makeResult("panel", "skipped", "无法获取远端面板版本，跳过："+str(remote["message"]), resultOpt{current: current})
-	}
-	latest := str(remote["latest_version"])
+	rel, latest, reason := rt.GoRelease()
 	withRelease := func(r M, eligible string, published any) M {
 		r["latest_eligible"], r["latest_published_at"] = eligible, published
 		return r
 	}
-	lv, okL := VersionTuple(latest)
-	cv, _ := VersionTuple(current)
-	if !okL || CompareVersion(lv, cv) <= 0 {
-		el := ""
-		if okL {
-			el = latest
+	if rel == nil {
+		if latest == "" {
+			return makeResult("panel", "skipped", "无法获取 Go 版发布信息，跳过："+reason, resultOpt{current: current})
 		}
-		return withRelease(makeResult("panel", "up_to_date", fmt.Sprintf("当前 v%s，远端 v%s", current, latest), resultOpt{current: current, latest: latest}), el, nil)
+		lv, _ := VersionTuple(latest)
+		cv, _ := VersionTuple(current)
+		if CompareVersion(lv, cv) <= 0 {
+			return withRelease(makeResult("panel", "up_to_date", fmt.Sprintf("当前 v%s，最新发布 v%s", current, latest),
+				resultOpt{current: current, latest: latest}), latest, nil)
+		}
+		return withRelease(makeResult("panel", "skipped", reason, resultOpt{current: current, latest: latest}), "", nil)
 	}
-	minAge := s.PanelMinAgeDays
-	var stampV any
-	if minAge > 0 {
-		repo, branch := rt.Panel.panelRepoSettings()
-		st, reason := rt.panelLatestCommitTime(repo, branch)
-		if reason != "" {
-			return withRelease(makeResult("panel", "skipped", fmt.Sprintf("%s，无法确认提交已满 %d 天，跳过", reason, minAge),
+	latest = rel.Version
+	var published any
+	if t, ok := parseGithubTime(rel.PublishedAt); ok {
+		published = t
+	}
+	if minAge := s.PanelMinAgeDays; minAge > 0 {
+		if published == nil {
+			return withRelease(makeResult("panel", "skipped", fmt.Sprintf("v%s 没有发布时间，无法确认已满 %d 天，跳过", latest, minAge),
 				resultOpt{current: current, latest: latest}), "", nil)
 		}
-		age := rt.Now() - st
+		age := rt.Now() - published.(float64)
 		if age < float64(minAge*day) {
-			return withRelease(makeResult("panel", "skipped", fmt.Sprintf("v%s 的最新提交距今 %s 天，不足 %d 天", latest, formatDays(age), minAge),
-				resultOpt{current: current, latest: latest}), "", st)
+			return withRelease(makeResult("panel", "skipped", fmt.Sprintf("v%s 发布距今 %s 天，不足 %d 天", latest, formatDays(age), minAge),
+				resultOpt{current: current, latest: latest}), "", published)
 		}
-		stampV = st
 	}
 	return withRelease(makeResult("panel", "available", fmt.Sprintf("可以从 v%s 升级到 v%s", current, latest),
-		resultOpt{current: current, latest: latest, from: current, to: latest}), latest, stampV)
+		resultOpt{current: current, latest: latest, from: current, to: latest}), latest, published)
 }
 
 func (rt *UpdateRuntime) runPanelUpgrade(state M, s AutoUpdateSettings) M {
@@ -1144,10 +1148,6 @@ func (rt *UpdateRuntime) runPanelUpgrade(state M, s AutoUpdateSettings) M {
 			resultOpt{current: current, latest: latest, from: current, to: latest})
 		started["started_at"] = int64(rt.Now())
 		return started
-	}
-	if message == PanelUpgradeUnsupported {
-		// Go build: no online panel upgrade; report it without a failure notice.
-		return makeResult("panel", "skipped", fmt.Sprintf("发现新版本 v%s，但%s", latest, message), resultOpt{current: current, latest: latest})
 	}
 	if ok {
 		return makeResult("panel", "up_to_date", strings.SplitN(message, "\n", 2)[0], resultOpt{current: current, latest: latest})

@@ -2,6 +2,7 @@ package healthcheck
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -67,5 +68,60 @@ func TestRestoreRefusesTargetsOutsideAllowList(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(target); string(data) != "new" {
 		t.Fatal("target was touched")
+	}
+}
+
+func TestUnhealthyPutsBakBackWritesMarkerAndNotifies(t *testing.T) {
+	target, plan := setup(t)
+	dir := filepath.Dir(filepath.Dir(target))
+	bin := filepath.Join(dir, "usr", "bin", "mihomo-manager")
+	os.MkdirAll(filepath.Dir(bin), 0o755)
+	os.WriteFile(bin, []byte("new binary"), 0o755)
+	os.WriteFile(bin+".bak", []byte("old binary"), 0o755)
+	marker := filepath.Join(dir, "backup-dir", "go-upgrade-failed.json")
+	plan["allowed_targets"] = []any{target, bin}
+	plan["restore_files"] = []any{map[string]any{"from": bin + ".bak", "to": bin, "mode": float64(0o755)}}
+	plan["rollback_marker"] = map[string]any{"path": marker, "content": `{"version":"9.0.0"}`}
+	plan["rollback_notify"] = []any{"bash", "/x/notify.sh", "title", "body"}
+	r, calls := fakeRunner(plan, func() bool { return false })
+	var order []string
+	r.Systemctl = func(args ...string) error {
+		order = append(order, "systemctl "+args[0])
+		*calls = append(*calls, args[0])
+		return nil
+	}
+	r.Command = func(args ...string) { order = append(order, "notify "+args[2]) }
+	if code := r.Run(); code != 1 {
+		t.Fatalf("exit %d", code)
+	}
+	if data, _ := os.ReadFile(bin); string(data) != "old binary" {
+		t.Fatalf("binary = %q", data)
+	}
+	if st, _ := os.Stat(bin); st.Mode().Perm() != 0o755 {
+		t.Fatalf("mode = %v", st.Mode())
+	}
+	if data, _ := os.ReadFile(bin + ".bak"); string(data) != "old binary" {
+		t.Fatal(".bak must stay for manual use")
+	}
+	if data, _ := os.ReadFile(marker); string(data) != `{"version":"9.0.0"}` {
+		t.Fatalf("marker = %q", data)
+	}
+	want := "[systemctl stop systemctl daemon-reload systemctl start notify title]"
+	if got := fmt.Sprint(order); got != want {
+		t.Fatalf("order = %s", got)
+	}
+}
+
+func TestRestoreFilesRefusesTargetsOutsideAllowList(t *testing.T) {
+	_, plan := setup(t)
+	evil := filepath.Join(t.TempDir(), "evil")
+	os.WriteFile(evil, []byte("keep"), 0o644)
+	plan["restore_files"] = []any{map[string]any{"from": "/bin/sh", "to": evil}}
+	r, _ := fakeRunner(plan, func() bool { return false })
+	if err := r.RestoreFiles(); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(evil); string(data) != "keep" {
+		t.Fatal("target outside allow list was replaced")
 	}
 }

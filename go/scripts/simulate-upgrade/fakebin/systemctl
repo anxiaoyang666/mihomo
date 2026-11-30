@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# 模拟用的 systemctl：只管理 mihomo-manager 一个服务，按 $MIHOMO_SYSROOT 下单元文件的 ExecStart 决定启动
+# Python 版（scripts/simulate-upgrade/python_panel.py）还是 Go 版（$MIHOMO_SYSROOT/usr/bin/mihomo-manager）。
+set -u
+state="$SIM_STATE"
+mkdir -p "$state"
+echo "$(date '+%H:%M:%S') systemctl $*" >> "$state/systemctl.log"
+pidfile="$state/mihomo-manager.pid"
+unit="$MIHOMO_SYSROOT/etc/systemd/system/mihomo-manager.service"
+
+alive() { [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
+
+stop() {
+  alive || { rm -f "$pidfile"; return 0; }
+  local pid; pid="$(cat "$pidfile")"
+  kill "$pid" 2>/dev/null
+  for _ in $(seq 1 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  kill -9 "$pid" 2>/dev/null
+  rm -f "$pidfile"
+}
+
+start() {
+  alive && return 0
+  local exec_line
+  exec_line="$(sed -n 's/^ExecStart=//p' "$unit" | head -n 1)"
+  case "$exec_line" in
+    "/usr/bin/mihomo-manager serve")
+      echo "$(date '+%H:%M:%S') start Go: $MIHOMO_SYSROOT/usr/bin/mihomo-manager serve" >> "$state/systemctl.log"
+      nohup "$MIHOMO_SYSROOT/usr/bin/mihomo-manager" serve >> "$state/panel.out" 2>&1 &
+      ;;
+    *app.py)
+      echo "$(date '+%H:%M:%S') start Python: $exec_line" >> "$state/systemctl.log"
+      nohup "$SIM_PYTHON" "$SIM_DIR/python_panel.py" serve >> "$state/panel.out" 2>&1 &
+      ;;
+    *) echo "unknown ExecStart: $exec_line" >> "$state/systemctl.log"; return 1 ;;
+  esac
+  echo $! > "$pidfile"
+}
+
+case "${1:-}" in
+  daemon-reload|enable|disable) exit 0 ;;
+  is-active) [ "${2:-}" = mihomo-manager ] && alive && exit 0; exit 3 ;;
+  start) [ "${2:-}" = mihomo-manager ] && start; exit 0 ;;
+  stop) [ "${2:-}" = mihomo-manager ] && stop; exit 0 ;;
+  restart) [ "${2:-}" = mihomo-manager ] && { stop; start; }; exit 0 ;;
+esac
+exit 0

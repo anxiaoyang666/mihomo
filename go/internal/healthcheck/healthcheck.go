@@ -74,7 +74,9 @@ type Runner struct {
 	Probe     func(url string) bool
 	Systemctl func(args ...string) error
 	PidGone   func(pid int) bool
-	Stderr    io.Writer
+	// Command runs rollback_notify; nil means exec it (tests replace it).
+	Command func(args ...string)
+	Stderr  io.Writer
 }
 
 func NewRunner(p Plan) *Runner {
@@ -204,14 +206,7 @@ func (r *Runner) Restore() (int, error) {
 	if st, err := os.Stat(root); root == "" || err != nil || !st.IsDir() {
 		return 0, errors.New("备份目录不存在")
 	}
-	allowed := map[string]bool{}
-	if list, ok := r.Plan["allowed_targets"].([]any); ok {
-		for _, v := range list {
-			if s, ok := v.(string); ok {
-				allowed[s] = true
-			}
-		}
-	}
+	allowed := r.allowed()
 	data, err := os.ReadFile(filepath.Join(root, "manifest.json"))
 	if err != nil {
 		return 0, err
@@ -265,6 +260,102 @@ func (r *Runner) Restore() (int, error) {
 	return restored, nil
 }
 
+// RestoreFiles handles the plan's restore_files [{"from", "to", "mode"}]:
+// each "to" (which must be an allowed target) is replaced atomically by a
+// copy of "from". The Go self-upgrade uses it to put mihomo-manager.bak back.
+func (r *Runner) RestoreFiles() error {
+	list, _ := r.Plan["restore_files"].([]any)
+	allowed := r.allowed()
+	for _, raw := range list {
+		item, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		from, _ := item["from"].(string)
+		to, _ := item["to"].(string)
+		if !safeTarget(to, allowed) || !strings.HasPrefix(from, "/") {
+			r.Log(fmt.Sprintf("跳过不在允许列表中的恢复目标：%v", item["to"]))
+			continue
+		}
+		mode := os.FileMode(0o755)
+		if m, ok := item["mode"].(float64); ok && m > 0 {
+			mode = os.FileMode(int(m)) & os.ModePerm
+		}
+		if err := InstallFileAtomic(from, to, mode); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *Runner) allowed() map[string]bool {
+	allowed := map[string]bool{}
+	if list, ok := r.Plan["allowed_targets"].([]any); ok {
+		for _, v := range list {
+			if s, ok := v.(string); ok {
+				allowed[s] = true
+			}
+		}
+	}
+	return allowed
+}
+
+// writeRollbackMarker handles rollback_marker {"path", "content"}.
+func (r *Runner) writeRollbackMarker() {
+	m, ok := r.Plan["rollback_marker"].(map[string]any)
+	if !ok {
+		return
+	}
+	path, _ := m["path"].(string)
+	content, _ := m["content"].(string)
+	if !strings.HasPrefix(path, "/") || strings.Contains("/"+path+"/", "/../") {
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err == nil {
+		tmp := fmt.Sprintf("%s.%d.tmp", path, os.Getpid())
+		if err = os.WriteFile(tmp, []byte(content), 0o600); err == nil {
+			err = os.Rename(tmp, path)
+		}
+		if err != nil {
+			os.Remove(tmp)
+			r.Log(fmt.Sprintf("写回退记录失败：%v", err))
+		}
+	}
+}
+
+// sendRollbackNotice runs rollback_notify (a ready-made argv, usually
+// notify.sh TITLE BODY) once after the rollback.
+func (r *Runner) sendRollbackNotice() {
+	list, ok := r.Plan["rollback_notify"].([]any)
+	if !ok || len(list) == 0 {
+		return
+	}
+	args := make([]string, 0, len(list))
+	for _, v := range list {
+		s, ok := v.(string)
+		if !ok {
+			return
+		}
+		args = append(args, s)
+	}
+	if r.Command != nil {
+		r.Command(args...)
+		return
+	}
+	cmd := exec.Command(args[0], args[1:]...)
+	if err := cmd.Start(); err != nil {
+		r.Log(fmt.Sprintf("发送回退通知失败：%v", err))
+		return
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case <-done:
+	case <-time.After(60 * time.Second):
+		_ = cmd.Process.Kill()
+	}
+}
+
 func (r *Runner) systemctl(args ...string) {
 	if !r.Plan.flag("control_service") {
 		return
@@ -314,13 +405,18 @@ func (r *Runner) Run() int {
 	}
 	r.Log("/login 未通过健康检查，开始回滚")
 	r.systemctl("stop", "mihomo-manager")
+	if err := r.RestoreFiles(); err != nil {
+		r.Log(fmt.Sprintf("换回旧版程序失败：%v", err))
+	}
 	if _, err := r.Restore(); err != nil {
 		r.Log(fmt.Sprintf("回滚失败：%v", err))
 		return 1
 	}
+	r.writeRollbackMarker()
 	r.systemctl("daemon-reload")
 	r.systemctl("start", "mihomo-manager")
 	r.Log("已回滚到升级前的备份")
+	r.sendRollbackNotice()
 	return 1
 }
 
@@ -368,6 +464,41 @@ func CopyFile(src, dst string) error {
 	}
 	_ = os.Chmod(dst, st.Mode().Perm())
 	return os.Chtimes(dst, st.ModTime(), st.ModTime())
+}
+
+// InstallFileAtomic copies src to a temp file next to dst and renames it
+// over dst, so a running binary is swapped whole, never half-written.
+func InstallFileAtomic(src, dst string, mode os.FileMode) error {
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.CreateTemp(filepath.Dir(dst), "."+filepath.Base(dst)+".*.new")
+	if err != nil {
+		return err
+	}
+	tmp := out.Name()
+	_, err = io.Copy(out, in)
+	if err == nil {
+		err = out.Sync()
+	}
+	if cerr := out.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Chmod(tmp, mode)
+	}
+	if err == nil {
+		err = os.Rename(tmp, dst)
+	}
+	if err != nil {
+		os.Remove(tmp)
+	}
+	return err
 }
 
 // CopyTree copies a directory tree; symlinks are copied as their targets'

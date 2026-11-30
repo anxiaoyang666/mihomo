@@ -1,0 +1,98 @@
+# 发布 Go 版面板：推送 vX.Y.Z tag 时编译 linux/amd64、linux/arm64，连同面板文件包和 SHA256SUMS 传到 GitHub Releases。
+# 推送 workflow 文件需要 workflow 权限，所以暂时放在这里；主人把它挪到 .github/workflows/release-go.yml 才会生效。
+#
+# 版本号：tag 必须是 v<PANEL_VERSION>，而且 app.py 的 PANEL_VERSION 和 go/internal/panel/paths.go 的
+# PanelVersion 必须相同（下面会检查）。带 "-" 的 tag（如 v0.1.65-rc1）发成预发布，设备不会自动升级到预发布。
+#
+# 资产（设备上的 Python 桥接和 Go 自我升级都按这些名字找）：
+#   mihomo-manager-linux-amd64    静态二进制（CGO_ENABLED=0，-trimpath -s -w）
+#   mihomo-manager-linux-arm64
+#   mihomo-manager-files.tar.gz   同一提交的 remote-root/ 和 go/deploy/mihomo-manager.service
+#   SHA256SUMS                    以上三个文件的 sha256sum
+# GitHub 还会在 API 里给每个资产一个 sha256 digest，设备两边都校验。
+name: Release Go panel
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+
+      - name: Check tag matches PANEL_VERSION and PanelVersion
+        id: version
+        run: |
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"
+          base="${version%%-*}"
+          py="$(sed -n 's/^PANEL_VERSION = "\(.*\)"$/\1/p' remote-root/etc/mihomo/manager/app.py)"
+          go="$(sed -n 's/^const PanelVersion = "\(.*\)"$/\1/p' go/internal/panel/paths.go)"
+          echo "tag=$tag app.py=$py paths.go=$go"
+          if ! printf '%s' "$base" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::tag 必须是 vX.Y.Z 或 vX.Y.Z-后缀"; exit 1
+          fi
+          if [ "$base" != "$py" ] || [ "$base" != "$go" ]; then
+            echo "::error::tag $tag 和 PANEL_VERSION=$py / PanelVersion=$go 不一致"; exit 1
+          fi
+          prerelease=false
+          [ "$version" = "$base" ] || prerelease=true
+          echo "version=$base" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: go vet and test
+        working-directory: go
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Build binaries
+        working-directory: go
+        run: |
+          mkdir -p ../dist
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags="-s -w" \
+              -o ../dist/mihomo-manager-linux-$arch ./cmd/mihomo-manager
+          done
+          out="$(../dist/mihomo-manager-linux-amd64 version)"
+          if [ "$out" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::二进制报告的版本是 $out"; exit 1
+          fi
+
+      - name: Pack panel files
+        run: |
+          find remote-root -name __pycache__ -prune -exec rm -rf {} +
+          # 固定属主、顺序和时间，同一提交打出来的包内容一致
+          tar --owner=0 --group=0 --numeric-owner --sort=name \
+            --mtime="@$(git log -1 --format=%ct)" \
+            -czf dist/mihomo-manager-files.tar.gz remote-root go/deploy/mihomo-manager.service
+          tar -tzf dist/mihomo-manager-files.tar.gz | head -n 5
+
+      - name: SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum mihomo-manager-linux-amd64 mihomo-manager-linux-arm64 mihomo-manager-files.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          if [ "${{ steps.version.outputs.prerelease }}" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag \
+            --title "mihomo-manager $GITHUB_REF_NAME" \
+            --notes "Go 版面板 $GITHUB_REF_NAME。升级路径、校验和回退方法见 go/README.md。" \
+            "${flags[@]}"

@@ -33,10 +33,12 @@ const usage = `用法: mihomo-manager [子命令] [参数]
                               读写 .env（等价于 envutil.sh 的 get_env / upsert_env）
   reapply-sync-blocks OLD NEW 把旧配置里的面板规则块带到新配置
   apply-config-change OLD NEW 热加载或重启 mihomo；stdout 输出 "动作<TAB>原因"
+  ensure-cron                 按 .env 写自动更新的 cron 行（指向本程序；Python→Go 切换时调用）
   version                     打印版本
 
 环境变量 MIHOMO_DIR（默认 /etc/mihomo）、MIHOMO_LOG_DIR（默认 /var/log）、
-MIHOMO_CORE_BIN（默认 /usr/bin/mihomo-core）可覆盖路径，便于测试。
+MIHOMO_CORE_BIN（默认 /usr/bin/mihomo-core）、MIHOMO_SYSROOT（/usr/bin、/etc/systemd 等
+系统路径的前缀，默认空）可覆盖路径，只用于测试和本地模拟。
 `
 
 func main() {
@@ -85,6 +87,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		return panel.DefaultPanel().ApplyConfigChangeCLI(args[0], args[1], stdout, stderr)
+	case "ensure-cron":
+		if ok, msg := panel.DefaultPanel().EnsureAutoUpdateCron(); !ok {
+			fmt.Fprintln(stderr, msg)
+			return 1
+		}
+		return 0
 	case "version", "--version", "-v":
 		fmt.Fprintln(stdout, panel.PanelVersion)
 		return 0

@@ -43,3 +43,6 @@
 
       - name: Compare HTTP API with the Flask panel
         run: python scripts/compare_http.py dist/mihomo-manager-linux-amd64
+
+      - name: Simulate Python -> Go -> newer Go online upgrades (and rollbacks)
+        run: python scripts/simulate-upgrade/drive.py "$RUNNER_TEMP/sim-upgrade"

@@ -181,7 +181,8 @@ class LogHandlingContractTest(unittest.TestCase):
         for directive in ("daily", "rotate 7", "compress", "copytruncate", "/var/log/mihomo.log"):
             self.assertIn(directive, snippet)
         self.assertIn('install -m 0644 "$payload/etc/logrotate.d/mihomo" /etc/logrotate.d/mihomo', text(INSTALL))
-        self.assertIn('("/etc/logrotate.d/mihomo", "etc/logrotate.d/mihomo", "file", 0o644)', text(APP))
+        self.assertIn('LOGROTATE_FILE = "/etc/logrotate.d/mihomo"', text(APP))
+        self.assertIn('(LOGROTATE_FILE, "etc/logrotate.d/mihomo", "file", 0o644)', text(APP))
 
 
 class RuleSyncHardeningContractTest(unittest.TestCase):

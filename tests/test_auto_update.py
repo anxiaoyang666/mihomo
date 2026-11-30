@@ -169,6 +169,7 @@ class AutoUpdateTestBase(unittest.TestCase):
             listening_ports=s.listening_ports,
             notify=lambda title, content: s.notifications.append((title, content)),
             upgrade_panel=self.fake_upgrade_panel,
+            go_release=lambda: (None, "测试里没有 Go 发布"),
             echo=lambda *_: None,
         )
         values.update(overrides)

@@ -17,10 +17,6 @@ import (
 	"github.com/anxiaoyang666/mihomo/go/internal/asset"
 )
 
-// PanelUpgradeUnsupported is the message for the online panel upgrade, which
-// the Go build does not do yet (see go/README.md).
-const PanelUpgradeUnsupported = "Go 版面板暂不支持在线升级：仓库还没有发布预编译的 mihomo-manager 二进制。请按 go/README.md 手动替换二进制。"
-
 func (pn *Panel) panelRepoSettings() (string, string) {
 	env := pn.ReadEnv()
 	repo, branch := env["MIHOMO_PANEL_REPO_URL"], env["MIHOMO_PANEL_BRANCH"]
@@ -310,27 +306,27 @@ func (pn *Panel) RemotePanelVersion() M {
 	return M{"success": false, "latest_version": "", "source": source, "message": "远端 app.py 没有声明 PANEL_VERSION。"}
 }
 
+// panelUpgradeState backs /api/panel-upgrade-source. The Go panel upgrades
+// from GitHub Releases (selfupgrade.go), not from app.py on the branch.
 func (pn *Panel) panelUpgradeState() M {
 	repo, branch := pn.panelRepoSettings()
-	remote := pn.RemotePanelVersion()
-	cur, ok1 := VersionTuple(PanelVersion)
-	latest, ok2 := VersionTuple(str(remote["latest_version"]))
-	available := remote["success"] == true && ok1 && ok2 && CompareVersion(latest, cur) > 0
+	rel, latest, reason := pn.GoUpgradeCandidate()
+	source := ""
+	if rel != nil {
+		source = rel.Binary.URL
+		reason = ""
+	}
 	archive := GithubArchiveURL(repo, branch)
 	return M{
 		"repo_url": repo, "branch": branch, "archive_url": archive, "supported": archive != "",
-		"current_version": PanelVersion, "latest_version": remote["latest_version"], "update_available": available,
-		"check_success": remote["success"], "source": remote["source"], "message": remote["message"],
-		"online_upgrade_supported": false, "implementation": "go",
+		"current_version": PanelVersion, "latest_version": latest, "update_available": rel != nil,
+		"check_success": latest != "", "source": source, "message": reason,
+		"online_upgrade_supported": true, "implementation": "go", "target_implementation": "go",
 	}
 }
 
-// UpgradePanel returns (ok, message, reload). The Go build refuses: the
-// Python flow installs app.py + manager/ from a git archive, which would not
-// replace this binary and would put back the python3 systemd unit.
-func (pn *Panel) UpgradePanel() (bool, string, bool) {
-	return false, PanelUpgradeUnsupported, false
-}
+// UpgradePanel is the "升级面板" button: (ok, message, reload).
+func (pn *Panel) UpgradePanel() (bool, string, bool) { return pn.upgradePanel(true) }
 
 // escape for url paths used by autoupdate
 func PathEscape(s string) string { return url.PathEscape(s) }

@@ -27,6 +27,9 @@ type Panel struct {
 	IkuaiGet func(baseURL, token, path string, params [][2]string) (any, error)
 	// Now returns the current time (seconds); tests may pin it.
 	Now func() float64
+	// Detach starts a process in its own session without waiting (the
+	// post-upgrade health check and the delayed restart); tests replace it.
+	Detach func(args ...string) error
 
 	configMu sync.Mutex // CONFIG_LOCK (non-blocking acquire only)
 
@@ -76,6 +79,7 @@ func New(p Paths) *Panel {
 		Exe:           exe,
 		HTTP:          &http.Client{},
 		Now:           now,
+		Detach:        startDetached,
 		loginFailures: map[string]loginEntry{},
 	}
 	pn.dev = newDeviceState()

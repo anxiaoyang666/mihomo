@@ -122,6 +122,38 @@ def restore(plan):
     return restored
 
 
+def write_rollback_marker(plan):
+    """计划里的 rollback_marker {"path", "content"}：回退后留下记录（比如这个版本不要再自动重试）。"""
+    marker = plan.get("rollback_marker")
+    if not isinstance(marker, dict):
+        return
+    path = str(marker.get("path") or "")
+    if not path.startswith("/") or ".." in path.split("/"):
+        return
+    try:
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        tmp_path = path + f".{os.getpid()}.tmp"
+        fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(str(marker.get("content") or ""))
+        os.replace(tmp_path, path)
+    except OSError as exc:
+        log_line(plan, f"写回退记录失败：{exc}")
+
+
+def send_rollback_notice(plan):
+    """计划里的 rollback_notify 是一条现成的命令（通常是 notify.sh 标题 正文），回退完成后执行一次。"""
+    command = plan.get("rollback_notify")
+    if not isinstance(command, list) or not command or not all(isinstance(part, str) for part in command):
+        return
+    try:
+        subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    except Exception as exc:
+        log_line(plan, f"发送回退通知失败：{exc}")
+
+
 def systemctl(plan, *args):
     if not plan.get("control_service"):
         return
@@ -166,10 +198,12 @@ def run(plan):
     except Exception as exc:
         log_line(plan, f"回滚失败：{exc}")
         return 1
+    write_rollback_marker(plan)
     if plan.get("control_service"):
         systemctl(plan, "daemon-reload")
         systemctl(plan, "start", "mihomo-manager")
     log_line(plan, "已回滚到升级前的备份")
+    send_rollback_notice(plan)
     return 1
 
 

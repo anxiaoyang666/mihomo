@@ -48,6 +48,7 @@ type Paths struct {
 	PanelHealthLog   string
 	CoreBin          string
 	CLIBin           string
+	PanelBin         string
 	SystemdDir       string
 	LogrotateFile    string
 }
@@ -80,6 +81,7 @@ func NewPaths(mihomoDir, logDir string) Paths {
 		PanelHealthLog:   filepath.Join(logDir, "mihomo-panel-upgrade-health.log"),
 		CoreBin:          "/usr/bin/mihomo-core",
 		CLIBin:           "/usr/bin/mihomo",
+		PanelBin:         "/usr/bin/mihomo-manager",
 		SystemdDir:       "/etc/systemd/system",
 		LogrotateFile:    "/etc/logrotate.d/mihomo",
 	}
@@ -90,6 +92,13 @@ func PathsFromEnv() Paths {
 	p := NewPaths(os.Getenv("MIHOMO_DIR"), os.Getenv("MIHOMO_LOG_DIR"))
 	if v := os.Getenv("MIHOMO_CORE_BIN"); v != "" {
 		p.CoreBin = v
+	}
+	// MIHOMO_SYSROOT（只用于测试/本地模拟）：/usr/bin 和 /etc/systemd、/etc/logrotate.d 下的文件都挪到这个目录里
+	if root := os.Getenv("MIHOMO_SYSROOT"); root != "" {
+		p.CLIBin = filepath.Join(root, p.CLIBin)
+		p.PanelBin = filepath.Join(root, p.PanelBin)
+		p.SystemdDir = filepath.Join(root, p.SystemdDir)
+		p.LogrotateFile = filepath.Join(root, p.LogrotateFile)
 	}
 	return p
 }
