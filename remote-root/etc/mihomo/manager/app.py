@@ -9,6 +9,7 @@ import calendar
 import fcntl
 import logging
 import os
+import platform
 import re
 import secrets
 import shlex
@@ -53,7 +54,7 @@ SUBSCRIPTION_STATE_FILE = f"{MIHOMO_DIR}/.last_subscription"
 SUBSCRIPTION_LOG = "/var/log/mihomo-subscription.log"
 GEO_LOG = "/var/log/mihomo-geo.log"
 MANAGER_DIR = f"{MIHOMO_DIR}/manager"
-PANEL_VERSION = "0.1.64"
+PANEL_VERSION = "0.2.0"
 DEFAULT_PANEL_REPO_URL = "https://github.com/anxiaoyang666/mihomo.git"
 DEFAULT_PANEL_BRANCH = "main"
 PANEL_BACKUP_KEEP_COUNT = 3
@@ -3622,7 +3623,7 @@ def panel_upgrade_state():
     current_tuple = panel_version_tuple(PANEL_VERSION)
     latest_tuple = panel_version_tuple(remote.get("latest_version"))
     update_available = bool(remote.get("success") and current_tuple and latest_tuple and latest_tuple > current_tuple)
-    return {
+    state = {
         **settings,
         "archive_url": github_archive_url(settings["repo_url"], settings["branch"]),
         "supported": bool(github_archive_url(settings["repo_url"], settings["branch"])),
@@ -3632,19 +3633,47 @@ def panel_upgrade_state():
         "check_success": remote.get("success", False),
         "source": remote.get("source", ""),
         "message": remote.get("message", ""),
+        "implementation": "python",
+        "target_implementation": "python",
     }
+    # 发布页有更新的 Go 版时，「升级面板」会切换到 Go 版（见 upgrade_panel）
+    go_release, _reason = go_bridge_candidate(settings)
+    if go_release:
+        state.update({
+            "latest_version": go_release["version"],
+            "update_available": True,
+            "check_success": True,
+            "source": go_release["assets"]["binary"]["url"],
+            "message": "",
+            "target_implementation": "go",
+        })
+    return state
+
+# 系统路径单独成常量，测试和本地模拟可以整体指到临时目录
+USR_BIN_DIR = "/usr/bin"
+SYSTEMD_DIR = "/etc/systemd/system"
+LOGROTATE_FILE = "/etc/logrotate.d/mihomo"
+
+def panel_unit_file():
+    return f"{SYSTEMD_DIR}/mihomo-manager.service"
+
+def go_panel_bin():
+    """Go 版面板二进制。不在仓库的 remote-root 里，只由 Go 发布包安装。"""
+    return f"{USR_BIN_DIR}/mihomo-manager"
 
 def panel_managed_targets():
     return [
         (MANAGER_DIR, "etc/mihomo/manager", "dir", 0o755),
         (SCRIPT_DIR, "etc/mihomo/scripts", "dir", 0o755),
         (f"{MIHOMO_DIR}/templates", "etc/mihomo/templates", "dir", 0o755),
-        ("/usr/bin/mihomo", "usr/bin/mihomo", "file", 0o755),
+        (f"{USR_BIN_DIR}/mihomo", "usr/bin/mihomo", "file", 0o755),
         (f"{MIHOMO_DIR}/config.example.yaml", "etc/mihomo/config.example.yaml", "file", 0o644),
-        ("/etc/systemd/system/mihomo.service", "etc/systemd/system/mihomo.service", "file", 0o644),
-        ("/etc/systemd/system/mihomo-manager.service", "etc/systemd/system/mihomo-manager.service", "file", 0o644),
-        ("/etc/systemd/system/force-ip-forward.service", "etc/systemd/system/force-ip-forward.service", "file", 0o644),
-        ("/etc/logrotate.d/mihomo", "etc/logrotate.d/mihomo", "file", 0o644),
+        (f"{SYSTEMD_DIR}/mihomo.service", "etc/systemd/system/mihomo.service", "file", 0o644),
+        (panel_unit_file(), "etc/systemd/system/mihomo-manager.service", "file", 0o644),
+        (f"{SYSTEMD_DIR}/force-ip-forward.service", "etc/systemd/system/force-ip-forward.service", "file", 0o644),
+        (LOGROTATE_FILE, "etc/logrotate.d/mihomo", "file", 0o644),
+        # remote-root 里没有这个文件，Python 升级不会装它；列在这里是为了备份/回滚时一起处理
+        (go_panel_bin(), "usr/bin/mihomo-manager", "file", 0o755),
     ]
 
 PANEL_APP_REL = "remote-root/etc/mihomo/manager/app.py"
@@ -3766,9 +3795,9 @@ def cleanup_panel_backups():
     for path in backups[PANEL_BACKUP_KEEP_COUNT:]:
         shutil.rmtree(path, ignore_errors=True)
 
-def install_panel_payload(source_root):
+def install_panel_payload(source_root, skip_targets=()):
     for target, relative, kind, mode in panel_managed_targets():
-        if target in PANEL_UPGRADE_EXCLUDES:
+        if target in PANEL_UPGRADE_EXCLUDES or target in skip_targets:
             continue
         source = os.path.join(source_root, relative)
         if not os.path.exists(source):
@@ -3821,8 +3850,8 @@ def write_private_text(path, text, mode):
             pass
         raise
 
-def panel_healthcheck_plan(backup_root):
-    return {
+def panel_healthcheck_plan(backup_root, extra=None):
+    plan = {
         "backup_root": backup_root,
         "allowed_targets": [target for target, _, _, _ in panel_managed_targets()],
         "old_pid": os.getpid(),
@@ -3836,8 +3865,10 @@ def panel_healthcheck_plan(backup_root):
         "armed_path": panel_healthcheck_paths()["armed"],
         "log_path": panel_healthcheck_paths()["log"],
     }
+    plan.update(extra or {})
+    return plan
 
-def stage_panel_healthcheck(backup_root):
+def stage_panel_healthcheck(backup_root, extra=None):
     """把当前进程里的健康检查脚本写到备份目录。升级替换 manager/ 之后跑的仍是这一份。"""
     if not PANEL_HEALTHCHECK_SOURCE.strip():
         return False, "健康检查脚本缺失，无法在重启失败时自动回滚"
@@ -3847,7 +3878,7 @@ def stage_panel_healthcheck(backup_root):
             os.remove(stale)
         except OSError:
             pass
-    plan = panel_healthcheck_plan(backup_root)
+    plan = panel_healthcheck_plan(backup_root, extra)
     try:
         write_private_text(paths["script"], PANEL_HEALTHCHECK_SOURCE, 0o700)
         write_private_text(paths["plan"], json.dumps(plan, ensure_ascii=False, indent=2) + "\n", 0o600)
@@ -3887,9 +3918,9 @@ def wait_healthcheck_armed(path, timeout=8):
         time.sleep(0.1)
     return False
 
-def schedule_panel_upgrade_restart(backup_root):
+def schedule_panel_upgrade_restart(backup_root, extra=None):
     """先让健康检查把计划读进内存，再重启。新版本若起不来，由检查进程回滚。"""
-    ok, staged = stage_panel_healthcheck(backup_root)
+    ok, staged = stage_panel_healthcheck(backup_root, extra)
     if not ok:
         log.error("%s", staged)
         schedule_panel_restart()
@@ -3902,7 +3933,12 @@ def schedule_panel_upgrade_restart(backup_root):
     schedule_panel_restart()
     return "已安排重启后的健康检查：若 /login 无法连续打开，将自动回滚到本次备份。"
 
-def upgrade_panel():
+def upgrade_panel(notify_failure=True):
+    """面板升级入口。发布页有更新的 Go 版二进制时走 Go 桥接（一次性切换），否则走原来的 Python 升级。
+    notify_failure：Go 桥接失败时是否自己发通知（自动更新有自己的通知，传 False 避免重复）。"""
+    release, _reason = go_bridge_candidate()
+    if release:
+        return upgrade_panel_to_go(release, notify_failure=notify_failure)
     with tempfile.TemporaryDirectory() as tmpdir:
         ok, source, source_root, settings = download_panel_source(tmpdir)
         if not ok:
@@ -3935,6 +3971,332 @@ def upgrade_panel():
         f"提交：{settings.get('commit', '')}\n"
         f"备份位置：{backup_root}\n"
         f"{note}"
+    ), True
+
+# ==========================================
+# Python → Go 桥接：GitHub Releases 上有比当前更新的 Go 版发布时，「升级面板」和自动更新的
+# panel 项一次性把面板换成 Go 版。发布包格式（见 go/README.md「发布流程」）：
+#   mihomo-manager-linux-amd64 / mihomo-manager-linux-arm64  静态二进制
+#   mihomo-manager-files.tar.gz  同一提交的 remote-root/ 和 go/deploy/mihomo-manager.service
+#   SHA256SUMS                   上面几个文件的 sha256（sha256sum 格式）
+# 校验：发布信息只从 api.github.com 直连读取；每个文件先按 API 给的 size/digest 校验
+# （verify_github_asset.py，代理下载没有 digest 直接拒绝），再对 SHA256SUMS；
+# 二进制还必须能在本机执行 `version`，输出和 tag 一致。
+# 任何一步失败都不动文件或者自动恢复备份，留在 Python 版并发通知；重启后的健康检查
+# 失败时由 panel_healthcheck.py 回退并发通知。Python 文件都保留在原处，随时可以退回。
+# ==========================================
+GO_RELEASE_BINARY_PREFIX = "mihomo-manager-linux-"
+GO_RELEASE_FILES_ASSET = "mihomo-manager-files.tar.gz"
+GO_RELEASE_SUMS_ASSET = "SHA256SUMS"
+GO_RELEASE_UNIT_REL = "go/deploy/mihomo-manager.service"
+GO_RELEASE_MAX_UNPACKED = 200 * 1024 * 1024
+GO_ARCH_BY_MACHINE = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}
+PANEL_IMPL_CHOICES = ("auto", "go", "python")
+
+def panel_impl_setting(env=None):
+    """MIHOMO_PANEL_IMPL：auto（默认：发布页有更新的 Go 版就切过去）、go（同 auto）、
+    python（留在 Python 版，不自动切换；install.sh 也装回 Python 版）。进程环境变量优先于 .env。"""
+    env = read_env() if env is None else env
+    raw = os.environ.get("MIHOMO_PANEL_IMPL")
+    if raw is None or not str(raw).strip():
+        raw = env.get("MIHOMO_PANEL_IMPL", "")
+    value = str(raw or "").strip().lower()
+    return value if value in PANEL_IMPL_CHOICES else "auto"
+
+def go_release_arch(machine=None):
+    value = platform.machine() if machine is None else machine
+    return GO_ARCH_BY_MACHINE.get(str(value or "").lower(), "")
+
+def go_upgrade_failed_path():
+    return os.path.join(BACKUP_DIR, "go-upgrade-failed.json")
+
+def go_upgrade_failed_version():
+    """上次切换/升级失败并已回退的 Go 版本。同一个版本不再自动重试，等下一个发布。"""
+    try:
+        with open(go_upgrade_failed_path(), "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return ""
+    return str(data.get("version") or "") if isinstance(data, dict) else ""
+
+def go_upgrade_failed_marker(version, reason):
+    return json.dumps({"version": version, "reason": reason, "at": int(time.time())}, ensure_ascii=False) + "\n"
+
+def mark_go_upgrade_failed(version, reason):
+    try:
+        write_private_text(go_upgrade_failed_path(), go_upgrade_failed_marker(version, reason), 0o600)
+    except OSError as exc:
+        log.warning("无法记录 Go 版升级失败：%s", exc)
+
+def parse_go_release(document, owner, name, arch):
+    """releases/latest 的 JSON → 发布信息；缺文件、tag 不规范、下载地址不是本仓库都返回 (None, 原因)。"""
+    if not isinstance(document, dict):
+        return None, "GitHub 发布信息格式无法识别"
+    if document.get("draft") or document.get("prerelease"):
+        return None, "最新发布是草稿或预发布"
+    tag = str(document.get("tag_name") or "")
+    match = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
+    if not match:
+        return None, f"发布 tag {tag or '(空)'} 不是 vX.Y.Z 格式"
+    assets = {}
+    for item in document.get("assets") or []:
+        if isinstance(item, dict) and item.get("name"):
+            assets[str(item["name"])] = item
+    prefix = f"https://github.com/{owner}/{name}/releases/download/{tag}/"
+    found = {}
+    for key, asset_name in (("binary", GO_RELEASE_BINARY_PREFIX + arch), ("files", GO_RELEASE_FILES_ASSET),
+                            ("sums", GO_RELEASE_SUMS_ASSET)):
+        item = assets.get(asset_name)
+        if not item:
+            return None, f"发布 {tag} 没有 {asset_name}"
+        url = str(item.get("browser_download_url") or "")
+        if url != prefix + asset_name:
+            return None, f"{asset_name} 的下载地址不是本仓库 {tag} 的发布页"
+        found[key] = {"name": asset_name, "url": url}
+    return {
+        "version": match.group(1),
+        "tag": tag,
+        "published_at": str(document.get("published_at") or ""),
+        "arch": arch,
+        "assets": found,
+        "document": document,
+    }, ""
+
+def fetch_go_release(settings=None, machine=None):
+    settings = settings or panel_repo_settings()
+    parts = github_repo_parts(settings.get("repo_url"))
+    if not parts:
+        return None, "当前只支持 GitHub 仓库地址。"
+    arch = go_release_arch(machine)
+    if not arch:
+        return None, f"本机架构 {machine or platform.machine()} 没有对应的 Go 版二进制"
+    owner, name = parts
+    document, err = read_github_api_json(f"https://api.github.com/repos/{owner}/{name}/releases/latest")
+    if document is None:
+        return None, "无法从 GitHub API 读取 Go 版发布信息：" + err
+    return parse_go_release(document, owner, name, arch)
+
+def go_bridge_candidate(settings=None, env=None, machine=None):
+    """(release, 原因)。release 不为空表示应该从当前 Python 版切换到这个 Go 版本。
+    同版本也切换：现有设备先按原流程升级到带桥接代码的 Python 版，再切到同版本号的 Go 发布。"""
+    if panel_impl_setting(env) == "python":
+        return None, "MIHOMO_PANEL_IMPL=python，保持 Python 版"
+    release, reason = fetch_go_release(settings, machine)
+    if not release:
+        return None, reason
+    current = panel_version_tuple(PANEL_VERSION)
+    target = panel_version_tuple(release["version"])
+    if not current or not target or target < current:
+        return None, f"Go 版 v{release['version']} 比当前 v{PANEL_VERSION} 旧"
+    if go_upgrade_failed_version() == release["version"]:
+        return None, f"Go 版 v{release['version']} 上次切换失败并已回退，等下一个版本"
+    return release, ""
+
+def parse_sha256sums(text):
+    sums = {}
+    for line in str(text or "").splitlines():
+        match = re.fullmatch(r"([0-9a-fA-F]{64})[ \t]+\*?(\S+)", line.strip())
+        if match:
+            sums[match.group(2)] = match.group(1).lower()
+    return sums
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def download_go_release_asset(release, key, tmpdir):
+    """下载一个发布文件并按 API 的 size/digest 校验。直连优先；GH_PROXY 只在 GH_PROXY_BINARIES 打开时使用。"""
+    asset = release["assets"][key]
+    path = os.path.join(tmpdir, asset["name"])
+    ok, source = download_file(github_binary_candidate_urls(asset["url"]), path, timeout=120)
+    if not ok:
+        return False, f"下载 {asset['name']} 失败：{source}", path
+    verified, why = verify_core_download(path, release["document"], asset["name"], source != asset["url"])
+    if not verified:
+        return False, f"{asset['name']} 校验失败：{why}", path
+    return True, source, path
+
+def extract_go_release_files(tar_path, dest):
+    """只解出普通文件和目录，路径只能在 remote-root/ 和 go/deploy/mihomo-manager.service 下。"""
+    import tarfile
+    allowed_dirs = {"go", "go/deploy"}
+    total = 0
+    with tarfile.open(tar_path, "r:gz") as archive:
+        members = archive.getmembers()
+        for member in members:
+            name = member.name[2:] if member.name.startswith("./") else member.name
+            name = name.rstrip("/")
+            parts = name.split("/")
+            if not name or name.startswith("/") or ".." in parts or "" in parts:
+                raise ValueError("发布包路径非法：" + member.name)
+            if not (member.isfile() or member.isdir()):
+                raise ValueError("发布包里只能有普通文件和目录：" + member.name)
+            if not (parts[0] == "remote-root" or name in allowed_dirs or name == GO_RELEASE_UNIT_REL):
+                raise ValueError("发布包含有意外的路径：" + member.name)
+            total += max(0, member.size)
+            if total > GO_RELEASE_MAX_UNPACKED:
+                raise ValueError("发布包解压后过大")
+        for member in members:
+            name = (member.name[2:] if member.name.startswith("./") else member.name).rstrip("/")
+            target = os.path.join(dest, name)
+            if member.isdir():
+                os.makedirs(target, exist_ok=True)
+                continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            source = archive.extractfile(member)
+            with source, open(target, "wb") as out:
+                shutil.copyfileobj(source, out)
+            os.chmod(target, 0o755 if member.mode & 0o111 else 0o644)
+
+def check_go_binary(path, version):
+    """新二进制必须能在本机跑起来，并报告和发布 tag 相同的版本。"""
+    try:
+        os.chmod(path, 0o755)
+        result = subprocess.run([path, "version"], capture_output=True, text=True, timeout=15)
+    except Exception as exc:
+        return False, f"新版程序无法在本机运行：{exc}"
+    if result.returncode != 0:
+        return False, f"新版程序无法在本机运行（退出码 {result.returncode}）：{(result.stderr or '').strip()[:200]}"
+    reported = (result.stdout or "").strip()
+    if reported != version:
+        return False, f"新版程序报告的版本是 {reported or '(空)'}，与发布 v{version} 不一致"
+    return True, ""
+
+def download_go_release(release, tmpdir):
+    """下载并校验全部发布文件。返回 (ok, 说明, staged)；staged 里是可以直接安装的路径。"""
+    sources = {}
+    paths = {}
+    for key in ("sums", "binary", "files"):
+        ok, source, path = download_go_release_asset(release, key, tmpdir)
+        if not ok:
+            return False, source, None
+        sources[key], paths[key] = source, path
+    try:
+        with open(paths["sums"], "r", encoding="utf-8") as handle:
+            sums = parse_sha256sums(handle.read(64 * 1024))
+    except (OSError, UnicodeDecodeError) as exc:
+        return False, f"无法读取 SHA256SUMS：{exc}", None
+    for key in ("binary", "files"):
+        name = release["assets"][key]["name"]
+        expected = sums.get(name)
+        if not expected:
+            return False, f"SHA256SUMS 里没有 {name}", None
+        if not hmac.compare_digest(file_sha256(paths[key]), expected):
+            return False, f"{name} 的 sha256 与 SHA256SUMS 不一致", None
+    ok, message = check_go_binary(paths["binary"], release["version"])
+    if not ok:
+        return False, message, None
+    root = os.path.join(tmpdir, "files")
+    try:
+        extract_go_release_files(paths["files"], root)
+    except Exception as exc:
+        return False, f"{GO_RELEASE_FILES_ASSET} 无法解压：{exc}", None
+    app_path = os.path.join(root, PANEL_APP_REL)
+    unit_path = os.path.join(root, GO_RELEASE_UNIT_REL)
+    for required in (app_path, os.path.join(root, "remote-root/usr/bin/mihomo"), unit_path,
+                     os.path.join(root, "remote-root/etc/mihomo/manager/templates")):
+        if not os.path.exists(required):
+            return False, f"{GO_RELEASE_FILES_ASSET} 不完整：缺少 {os.path.relpath(required, root)}", None
+    with open(app_path, "r", encoding="utf-8", errors="replace") as handle:
+        files_version = parse_panel_version(handle.read())
+    if files_version != release["version"]:
+        return False, f"{GO_RELEASE_FILES_ASSET} 里的面板版本 {files_version or '(空)'} 与发布 v{release['version']} 不一致", None
+    with open(unit_path, "r", encoding="utf-8", errors="replace") as handle:
+        if "\nExecStart=/usr/bin/mihomo-manager serve" not in "\n" + handle.read():
+            return False, "发布包里的 systemd 单元不是 Go 版面板", None
+    return True, sources["binary"], {"binary": paths["binary"], "root": os.path.join(root, "remote-root"), "unit": unit_path}
+
+def install_file_atomic(source, target, mode):
+    """先写同目录临时文件再 rename：正在运行的二进制被整体换掉，不会出现写了一半的文件。"""
+    parent = os.path.dirname(target)
+    os.makedirs(parent, exist_ok=True)
+    tmp_path = os.path.join(parent, f".{os.path.basename(target)}.{os.getpid()}.{secrets.token_hex(3)}.new")
+    try:
+        shutil.copyfile(source, tmp_path)
+        os.chmod(tmp_path, mode)
+        with open(tmp_path, "rb") as handle:
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, target)
+    except Exception:
+        remove_quietly(tmp_path)
+        raise
+
+def install_go_release(staged):
+    """同一提交的 remote-root 文件照 Python 升级的方式装（不含 Python 版 systemd 单元），
+    再装 Go 二进制和 Go 版单元，最后让 Go 版自己写自动更新的 cron 行。"""
+    install_panel_payload(staged["root"], skip_targets=(panel_unit_file(), go_panel_bin()))
+    install_file_atomic(staged["binary"], go_panel_bin(), 0o755)
+    install_file_atomic(staged["unit"], panel_unit_file(), 0o644)
+    ok, message = run_args(["systemctl", "daemon-reload"], timeout=30)
+    if not ok:
+        raise RuntimeError("systemctl daemon-reload 失败：" + message.strip())
+    ok, message = run_args([go_panel_bin(), "ensure-cron"], timeout=30)
+    if not ok:
+        raise RuntimeError("Go 版写入自动更新定时任务失败：" + message.strip())
+
+def go_rollback_healthcheck_extra(version):
+    """重启后健康检查失败时：回退、记下这个版本不再自动重试、发通知。通知内容现在就生成好。"""
+    extra = {"rollback_marker": {"path": go_upgrade_failed_path(),
+                                 "content": go_upgrade_failed_marker(version, "重启后没有通过健康检查")}}
+    try:
+        prepared = notify_format.prepare("fail", "管理面板切换到 Go 版失败，已回退", [
+            f"v{PANEL_VERSION} → v{version}（Go 版）",
+            "新版本重启后 /login 打不开，没有通过健康检查",
+            f"已回退到 Python 版 v{PANEL_VERSION}",
+        ], site=notify_site_name())
+    except Exception as exc:
+        log.warning("无法生成回退通知：%s", exc)
+        prepared = None
+    if prepared:
+        # 和 run_notify 一样：标题/正文已经由 notify_format 生成，notify.sh 只负责投递
+        title, content = prepared
+        extra["rollback_notify"] = ["bash", f"{SCRIPT_DIR}/notify.sh", title, content]
+    return extra
+
+def upgrade_panel_to_go(release, notify_failure=True):
+    version = release["version"]
+
+    def fail(message):
+        if notify_failure:
+            first = next((line for line in message.splitlines() if line.strip()), "")
+            notify_event("fail", "管理面板切换到 Go 版失败", [
+                f"v{PANEL_VERSION} → v{version}（Go 版）",
+                first[:80],
+                f"继续使用 Python 版 v{PANEL_VERSION}",
+            ])
+        return False, message, False
+
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        ok, source, staged = download_go_release(release, tmpdir)
+        if not ok:
+            return fail("Go 版发布包校验失败，没有改动任何文件，继续使用 Python 版：\n" + source)
+        backup_root = backup_panel_targets()
+        try:
+            install_go_release(staged)
+            cleanup_panel_backups()
+        except Exception as exc:
+            restore_panel_backup(backup_root)
+            run_args(["systemctl", "daemon-reload"], timeout=30)
+            try:
+                ensure_auto_update_cron()
+            except Exception as cron_exc:
+                log.warning("回退后恢复自动更新定时任务失败：%s", cron_exc)
+            mark_go_upgrade_failed(version, str(exc))
+            return fail("切换到 Go 版失败，已自动回退到 Python 版：\n" + str(exc))
+    note = schedule_panel_upgrade_restart(backup_root, go_rollback_healthcheck_extra(version))
+    return True, (
+        "Mihomo 面板将切换到 Go 版，Web 服务将在 1 秒后重启。\n"
+        f"升级源：{source}\n"
+        f"发布：{release['tag']}（linux/{release['arch']}）\n"
+        f"旧版本：v{PANEL_VERSION}（Python）\n"
+        f"新版本：v{version}（Go）\n"
+        f"备份位置：{backup_root}\n"
+        f"{note}\n"
+        "Python 版文件仍保留在原处；回退方法见 go/README.md。"
     ), True
 
 # ==========================================

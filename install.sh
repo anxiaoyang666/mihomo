@@ -106,6 +106,45 @@ write_env_line() {
   python3 -c 'import shlex, sys; print(sys.argv[1] + "=" + shlex.quote(sys.argv[2]))' "$key" "$value"
 }
 
+# 面板实现：Go 版（/usr/bin/mihomo-manager，由面板在线升级从 GitHub Releases 装上）或 Python 版。
+# MIHOMO_PANEL_IMPL（环境变量优先，其次 .env）：
+#   auto/go（默认）：已经装了 Go 版就保持 Go 版，不把 systemd 单元换回 Python 版
+#   python：装回 Python 版单元，并写进 .env，之后面板也不会再自动切到 Go 版
+PANEL_UNIT=/etc/systemd/system/mihomo-manager.service
+GO_PANEL_BIN=/usr/bin/mihomo-manager
+
+panel_impl() {
+  local value="${MIHOMO_PANEL_IMPL:-}"
+  [ -n "$value" ] || value="$(env_get MIHOMO_PANEL_IMPL)"
+  value="$(printf '%s' "$value" | tr '[:upper:]' '[:lower:]')"
+  case "$value" in
+    python|go|auto) printf '%s' "$value" ;;
+    *) printf 'auto' ;;
+  esac
+}
+
+go_panel_installed() {
+  [ -x "$GO_PANEL_BIN" ] && grep -q '^ExecStart=/usr/bin/mihomo-manager' "$PANEL_UNIT" 2>/dev/null
+}
+
+install_panel_unit() {
+  local payload="$1"
+  if go_panel_installed && [ "$(panel_impl)" != "python" ]; then
+    yellow "检测到 Go 版面板（${GO_PANEL_BIN}），保留 Go 版 systemd 单元。切回 Python 版：MIHOMO_PANEL_IMPL=python 重新运行安装脚本"
+    return
+  fi
+  if go_panel_installed; then
+    yellow "MIHOMO_PANEL_IMPL=python：换回 Python 版面板（${GO_PANEL_BIN} 保留在原处，可以手动删除）"
+  fi
+  install -m 0644 "$payload/etc/systemd/system/mihomo-manager.service" "$PANEL_UNIT"
+}
+
+# 命令行显式给了 MIHOMO_PANEL_IMPL 时写进 .env，面板的自动更新也按它来（python 就不会再切到 Go 版）
+persist_panel_impl() {
+  [ -n "${MIHOMO_PANEL_IMPL:-}" ] || return 0
+  env_upsert "MIHOMO_PANEL_IMPL" "$(panel_impl)"
+}
+
 copy_payload() {
   local root="$1"
   local payload="$root/remote-root"
@@ -129,7 +168,7 @@ copy_payload() {
   [ -f "$payload/etc/mihomo/config.example.yaml" ] && cp "$payload/etc/mihomo/config.example.yaml" "$INSTALL_DIR/config.example.yaml"
 
   install -m 0644 "$payload/etc/systemd/system/mihomo.service" /etc/systemd/system/mihomo.service
-  install -m 0644 "$payload/etc/systemd/system/mihomo-manager.service" /etc/systemd/system/mihomo-manager.service
+  install_panel_unit "$payload"
   install -m 0644 "$payload/etc/systemd/system/force-ip-forward.service" /etc/systemd/system/force-ip-forward.service
   # 日志轮转：mihomo.log 由 shell 重定向写入，不轮转会一直涨
   if [ -f "$payload/etc/logrotate.d/mihomo" ]; then
@@ -367,6 +406,7 @@ main() {
   yellow "安装 Mihomo 面板和脚本..."
   copy_payload "$root"
   write_env_file
+  persist_panel_impl
   sync_controller_secret
   install_cron_jobs
   install_core_if_missing

@@ -192,7 +192,9 @@ class Runtime:
         self.dns_probe = default_dns_probe
         self.listening_ports = default_listening_ports
         self.notify = self._notify
-        self.upgrade_panel = panel.upgrade_panel
+        # 自动更新自己发失败通知，Go 桥接里就不再重复发
+        self.upgrade_panel = lambda: panel.upgrade_panel(notify_failure=False)
+        self.go_release = panel.go_bridge_candidate
         self.health_timeout = HEALTH_TIMEOUT
         self.health_interval = HEALTH_INTERVAL
         self.echo = print
@@ -779,9 +781,37 @@ def update_ui(rt, settings, state, dry_run):
 # ------------------------------------------------------------------
 # 管理面板：复用 app.upgrade_panel()（自带备份和回滚），最后执行
 # ------------------------------------------------------------------
+def check_go_panel_release(rt, settings, release):
+    """发布页有更新的 Go 版：upgrade_panel() 会切换到 Go 版。等待天数按发布时间算。"""
+    current = rt.panel.PANEL_VERSION
+    latest = release["version"]
+    published = parse_github_time(release.get("published_at"))
+
+    def with_release(report, eligible):
+        report["latest_eligible"] = eligible
+        report["latest_published_at"] = published
+        report["target_implementation"] = "go"
+        return report
+
+    min_age = settings["panel_min_age_days"]
+    if min_age > 0:
+        if published is None:
+            return with_release(make_result("panel", "skipped", f"Go 版 v{latest} 没有发布时间，无法确认已满 {min_age} 天，跳过",
+                                            current=current, latest=latest), "")
+        age = rt.now() - published
+        if age < min_age * DAY:
+            return with_release(make_result("panel", "skipped", f"Go 版 v{latest} 发布距今 {format_days(age)} 天，不足 {min_age} 天",
+                                            current=current, latest=latest), "")
+    return with_release(make_result("panel", "available", f"可以从 v{current} 切换到 Go 版 v{latest}", current=current,
+                                    latest=latest, from_version=current, to_version=latest), latest)
+
+
 def check_panel(rt, settings):
     panel = rt.panel
     current = panel.PANEL_VERSION
+    go_release, _reason = rt.go_release()
+    if go_release:
+        return check_go_panel_release(rt, settings, go_release)
     remote = panel.remote_panel_version()
     if not remote.get("success"):
         return make_result("panel", "skipped", f"无法获取远端面板版本，跳过：{remote.get('message', '')}", current=current)

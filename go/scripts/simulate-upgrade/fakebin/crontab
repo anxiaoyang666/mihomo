@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 模拟用的 crontab：读写 $SIM_STATE/crontab，不碰本机。
+file="$SIM_STATE/crontab"
+case "${1:-}" in
+  -l) [ -f "$file" ] && cat "$file"; exit 0 ;;
+  -r) rm -f "$file"; exit 0 ;;
+  -) cat > "$file"; exit 0 ;;
+  *) cat "$1" > "$file"; exit 0 ;;
+esac

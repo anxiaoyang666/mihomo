@@ -1,0 +1,64 @@
+09:57:42 工作目录 $WORK；Python 版 v0.1.64；本机架构 arm64
+09:57:43 ==== 场景 A：Python → Go 0.2.0（按钮）→ Go 0.3.0（自动更新）→ 坏的 0.4.0（按钮，回滚）
+09:57:43 ✅ 起点：Python 版 v0.1.64 在跑
+09:57:43 ✅ 起点：自动更新 cron 指向 auto_update.py
+09:57:43 假 GitHub：最新发布 → v0.2.0
+09:57:44 面板检查更新：latest=0.2.0 update_available=True target=go
+09:57:44 ✅ Python 面板发现 Go 版 v0.2.0
+09:57:45 「升级面板」返回：
+    Mihomo 面板将切换到 Go 版，Web 服务将在 1 秒后重启。
+    升级源：https://github.com/acme/mihomo/releases/download/v0.2.0/mihomo-manager-linux-arm64
+    发布：v0.2.0（linux/arm64）
+    旧版本：v0.1.64（Python）
+    新版本：v0.2.0（Go）
+    备份位置：$WORK/sandbox-a/etc/mihomo/backup/mihomo-panel.20261130095744
+    已安排重启后的健康检查：若 /login 无法连续打开，将自动回滚到本次备份。
+    Python 版文件仍保留在原处；回退方法见 go/README.md。
+09:57:45 ✅ Python→Go 桥接已安装，等待重启
+09:57:51 健康检查：2026-11-30 09:57:49 /login 连续两次响应，保留新版本
+09:57:51 ✅ 现在跑的是 Go 版 v0.2.0
+09:57:51 ✅ systemd 单元已换成 Go 版
+09:57:51 ✅ cron 行已换成 Go 版：0 4 * * * $WORK/sandbox-a/sysroot/usr/bin/mihomo-manager auto-update >/dev/null 2>>$WORK/sandbox-a/log/mihomo-auto-update.log # MIHOMO_AUTO_UPDATE
+09:57:51 ✅ Python 文件仍在 /etc/mihomo/manager（可回退）
+09:57:51 ✅ /usr/bin/mihomo-manager version = 0.2.0
+09:57:51 假 GitHub：最新发布 → v0.3.0
+09:57:52 auto-update 退出码 0：[{"current": "0.2.0", "from": "0.2.0", "item": "panel", "latest": "0.3.0", "message": "面板升级已开始：v0.2.0 → v0.3.0", "result": "started", "started_at": 1796003872, "to": "0.3.0"}]
+09:57:52 ✅ 自动更新：Go 版面板升级已开始
+09:57:57 健康检查：2026-11-30 09:57:55 /login 连续两次响应，保留新版本
+09:57:58 ✅ 现在跑的是 Go 版 v0.3.0
+09:57:58 ✅ mihomo-manager.bak 是 v0.2.0
+09:57:58 ✅ 新版本启动后把自动更新结果记为 updated：面板已升级到 v0.3.0
+09:57:58 ✅ 发了「管理面板已更新」通知
+09:57:58 假 GitHub：最新发布 → v0.4.0
+09:57:59 「升级面板」返回：
+    Mihomo 面板升级完成，Web 服务将在 1 秒后重启。
+    升级源：https://github.com/acme/mihomo/releases/download/v0.4.0/mihomo-manager-linux-arm64
+    发布：v0.4.0（linux/arm64）
+    旧版本：v0.3.0
+    新版本：v0.4.0
+    旧版程序：$WORK/sandbox-a/sysroot/usr/bin/mihomo-manager.bak
+    备份位置：$WORK/sandbox-a/etc/mihomo/backup/mihomo-panel.20261130095759
+    已安排重启后的健康检查：若 /login 无法连续打开，将自动换回旧版本。
+09:57:59 ✅ 0.4.0 通过下载校验并已安装（version 检查能过，serve 会崩）
+09:58:27 健康检查：2026-11-30 09:58:25 /login 未通过健康检查，开始回滚
+2026-11-30 09:58:25 已回滚到升级前的备份
+09:58:27 ✅ 健康检查失败后已换回 .bak：跑的是 Go 版 v0.3.0
+09:58:27 ✅ /usr/bin/mihomo-manager 已恢复成 v0.3.0
+09:58:27 ✅ 记录了 0.4.0 升级失败，不再自动重试
+09:58:27 ✅ 发了「管理面板更新失败，已回滚」通知
+09:58:27 ✅ 面板不再提示升级 0.4.0：v0.4.0 上次升级失败并已回滚，等下一个版本
+09:58:27 ==== 场景 B：Python → 坏的 Go 0.2.0（自动更新）→ 回退到 Python
+09:58:27 ✅ 起点：Python 版 v0.1.64 在跑
+09:58:27 假 GitHub：最新发布 → v0.2.0
+09:58:28 auto_update.py 退出码 0：[{"item": "panel", "result": "started", "message": "面板升级已开始：v0.1.64 → v0.2.0", "current": "0.1.64", "latest": "0.2.0", "from": "0.1.64", "to": "0.2.0", "started_at": 1796003908}]
+09:58:28 ✅ 自动更新：开始切换到 Go 版
+09:58:56 健康检查：2026-11-30 09:58:54 /login 未通过健康检查，开始回滚
+2026-11-30 09:58:54 已回滚到升级前的备份
+09:58:56 ✅ 回退成功：仍是 Python 版 v0.1.64
+09:58:56 ✅ systemd 单元已恢复成 Python 版
+09:58:56 ✅ Go 二进制已删除（升级前不存在）
+09:58:56 ✅ cron 行回到 auto_update.py（Python 版启动时改回）
+09:58:56 ✅ 发了「管理面板切换到 Go 版失败，已回退」通知
+09:58:57 再跑一次 auto_update.py：[{"item": "panel", "result": "skipped", "message": "无法获取远端面板版本，跳过：HTTP Error 404: Not Found", "current": "0.1.64", "latest": "", "from": "", "to": ""}]
+09:58:57 ✅ 同一个坏版本不会再自动切换
+09:58:57 全部场景通过
